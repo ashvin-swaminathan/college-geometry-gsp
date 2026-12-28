@@ -141,7 +141,8 @@ TRANSFORM_ITEMS = {
     "iterate": 616,
 }
 
-DESELECT_PT = (1960, 175)
+# Bottom-left corner of the maximized canvas — completely away from macOS Notification banners!
+DESELECT_PT = (180, 1450)
 VM_SHARED_ROOT = "/Volumes/My Shared Files/project"
 HOST_PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -235,6 +236,9 @@ class GSPDriver:
 
     def hide_selected(self) -> None:
         self.display("hide")
+        # GSP plays a ~0.6s fade-out animation on Hide Objects; wait for it to finish
+        # so subsequent clicks on free points cannot trigger a spurious drag delta.
+        time.sleep(0.95)
 
     def show_labels(self) -> None:
         self.display("show_labels")
@@ -440,10 +444,10 @@ class GSPDriver:
             subprocess.run(["tart", "exec", "gsp-vm", "open", "-a", "/Applications/GSP 5.11 (3060).app", vm_path], check=True)
         else:
             subprocess.run(["tart", "exec", "gsp-vm", "open", "-a", "/Applications/GSP 5.11 (3060).app"], check=True)
-        time.sleep(2.5)
-        # Dismiss splash screen if shown
+        time.sleep(3.6)
+        # Dismiss splash screen cleanly before recording
         self.vnc.click(1000, 700, move_dur=0.1)
-        time.sleep(0.4)
+        time.sleep(0.5)
         self.resize_active_window_to_full()
         self.current_tool = "arrow"
         self.deselect()

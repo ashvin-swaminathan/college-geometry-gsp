@@ -25,7 +25,7 @@ Before working through the exercises, we build and save a reusable Geometer's Sk
 - [ ] Square equivalent to a given (i) rectangle; (ii) triangle
 - [ ] Square equivalent to the sum of two or more given squares
 - [ ] Two segments given their sum and difference
-- [ ] Tangents from a given point to a given circle
+- [x] Tangents from a given point to a given circle (`secA_bc08_tangents_and_polar.gsp`)
 - [ ] Internal and external common tangents of two given circles
 
 ### Section A Exercises (p. 2)
@@ -34,7 +34,7 @@ Construct a triangle, given:
 2. $a, b, C$
 3. $a, B, C$
 4. $a, h_a, B$
-5. $a, b, m_a$
+5. [x] $a, b, m_a$ (`secA_ex05_triangle_a_b_ma.gsp`)
 6. $a, B, t_b$
 7. $A, h_a, t_a$
 
@@ -63,7 +63,12 @@ Additional Section A constructions:
 23. Given $a, p, q$, construct $x$ with $x^2 : a^2 = p : q$
 24. Equilateral triangle equivalent to a given triangle
 
-## Highlight Review Exercises (Ch. I, pp. 29–33)
-- **Review #44 (p. 31):** Circle touching $AB$ at $B$ through incenter $I$ meets $AC$ in $H, K$; prove $IC$ bisects $\angle HIK$.
-- **Review #47 (p. 31):** Perpendicular bisectors of $AC, AB$ meet $AB, AC$ in $P, Q$; prove $B, C, P, Q, O$ are concyclic.
-- **Review #59 (p. 32, Locus):** Fixed $A, B, C, D$ on $(O)$, variable $P$ on $(O)$, $PC \cap (O) = Q$, $PD \cap (O) = R$; find the locus of the second intersection $S$ of $(PQB)$ and $(PRA)$.
+## Completed Chapter I Highlights (Sections B, C, Supplementary & Review)
+- [x] **Section B, Ex. 6 (p. 10):** Circle centered at $P$ bisecting a given circle $(O, A)$ (`secB_ex06_bisecting_circle.gsp`).
+- [x] **Section B, Ex. 14 (p. 11):** Construct $\triangle ABC$ given $h_a$ and sub-triangle circumradii $R_1, R_2$ (`secB_ex14_altitude_two_circumradii.gsp`).
+- [x] **Section C (Loci), Ex. 3 (p. 20):** Construct $\triangle ABC$ given $a, h_a, m_a$ (`secC_ex03_triangle_a_ha_ma.gsp`).
+- [x] **Supplementary Ex. 9(i) (p. 28):** Equal chords through an intersection of two circles (`supp_ex09_equal_chords.gsp`).
+- [x] **Review Ex. 29 (p. 30):** Van Schooten's Theorem: $PA = PB + PC$ for equilateral $\triangle ABC$ (`rev_ex29_van_schooten.gsp`).
+- [x] **Review Ex. 44 (p. 31):** Circle touching $AB$ at $B$ through incenter $I$ meets $AC$ in $H, K$; prove $IC$ bisects $\angle HIK$ (`rev_ex44_incenter_circle.gsp`).
+- [x] **Review Ex. 47 (p. 31):** Perpendicular bisectors of $AC, AB$ meet $AB, AC$ in $P, Q$; prove $B, C, P, Q, O$ are concyclic (`rev_ex47_concyclic_BCPQO.gsp`).
+- [x] **Review Ex. 59 (p. 32, Locus):** Fixed $A, B, C, D$ on $(O)$, variable $P$, $PC \cap (O) = Q$, $PD \cap (O) = R$; locus of second intersection $S$ of $(PQB)$ and $(PRA)$ (`rev_ex59_olympiad_locus.gsp`).
