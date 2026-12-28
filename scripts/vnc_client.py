@@ -437,9 +437,10 @@ class VNCClient:
     def start_recording(
         self,
         output_mp4: str | Path,
-        fps: int = 24,
+        fps: int = 18,
         crop: Optional[Tuple[int, int, int, int]] = None,
-        scale_to: Optional[Tuple[int, int]] = (1440, 1080),
+        scale_to: Optional[Tuple[int, int]] = (1200, 900),
+        crf: int = 23,
     ) -> None:
         """Record the VNC framebuffer directly to an H.264 MP4 file."""
         if self._recording:
@@ -472,7 +473,7 @@ class VNCClient:
         cmd += [
             "-c:v", "libx264",
             "-preset", "fast",
-            "-crf", "18",
+            "-crf", str(crf),
             "-pix_fmt", "yuv420p",
             "-movflags", "+faststart",
             str(out),

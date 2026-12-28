@@ -141,6 +141,18 @@ TRANSFORM_ITEMS = {
     "iterate": 616,
 }
 
+CUSTOM_TOOL_Y = {
+    "Perp Bisector": 1040,
+    "Circumcircle": 1086,
+    "Incircle": 1134,
+    "Orthocenter": 1180,
+    "Nine-Point Circle": 1228,
+    "Tangents (Pt to Circle)": 1274,
+    "Inverse Point": 1322,
+}
+
+BOUNDS = (150, 160, 1940, 1430)
+
 # Bottom-left corner of the maximized canvas — completely away from macOS Notification banners!
 DESELECT_PT = (180, 1450)
 VM_SHARED_ROOT = "/Volumes/My Shared Files/project"
@@ -166,17 +178,70 @@ def discover_vnc_endpoint(log_path: Optional[str] = None) -> Tuple[str, int, str
 
 
 class GSPDriver:
-    def __init__(self, vnc: VNCClient, speed: float = 1.0):
+    def __init__(self, vnc: VNCClient, speed: float = 1.25):
         self.vnc = vnc
         self.vnc.draw_cursor_in_video = True
         self.speed = speed
         self.current_tool = "arrow"
+        self._problems_since_restart = 999
 
     def _d(self, sec: float) -> float:
         return max(0.03, sec / self.speed)
 
     def pause(self, sec: float = 0.2) -> None:
         time.sleep(self._d(sec))
+
+    def begin_problem(self, video_rel_path: str, restart_every: int = 5) -> None:
+        """Prepare a spotless canvas with CollegeGeometryTools loaded and start MP4 recording."""
+        # Self-healing check: verify Toolbox is visible on left (x=20..70 has light gray/white toolbox)
+        need_restart = self._problems_since_restart >= restart_every
+        if not need_restart:
+            frame = self.vnc.get_frame()
+            # Toolbox button area around (44, 148) is bright gray/white (>200); desktop wallpaper is darker/colored
+            patch = frame[130:170, 25:65]
+            if patch.mean() < 180:
+                need_restart = True
+        if need_restart:
+            self.restart_fresh_gsp("tools/CollegeGeometryTools.gsp")
+            self._problems_since_restart = 0
+        else:
+            self.clear_including_hidden()
+            self.pause(0.25)
+        self._problems_since_restart += 1
+        self.vnc.start_recording(HOST_PROJECT_ROOT / video_rel_path, fps=18, scale_to=(1200, 900), crf=23)
+        self.pause(0.25)
+
+    def finish_problem(self, sketch_rel_path: str, qa_png_name: Optional[str] = None) -> Path:
+        """Snap QA screenshot, stop recording, and save .gsp file cleanly."""
+        self.deselect()
+        self.pause(0.30)
+        if qa_png_name:
+            self.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa" / qa_png_name)
+        self.vnc.stop_recording()
+        return self.save_as(sketch_rel_path)
+
+    def invoke_tool(self, tool_name: str, *pts: Pt) -> None:
+        """Select a Custom Tool from CollegeGeometryTools and click its Given points."""
+        self.deselect()
+        self.select_custom_tool_at_y(CUSTOM_TOOL_Y[tool_name])
+        for pt in pts:
+            self.vnc.click(pt[0], pt[1], move_dur=self._d(0.15))
+            self.pause(0.14)
+        self.pause(0.26)
+        self.deselect()
+
+    def style(self, color: Optional[str] = None, weight: Optional[str] = None, pattern: Optional[str] = None) -> None:
+        if color:
+            self.set_color(color)
+        if pattern:
+            self.set_line_style(pattern)
+        if weight:
+            self.set_line_style(weight)
+
+    def label_point(self, pt: Pt, label: str) -> None:
+        self.select_objects(pt)
+        self.show_labels()
+        self.rename_selected_label(label)
 
     # --- Tool & Menu helpers ---
 
@@ -219,20 +284,20 @@ class GSPDriver:
     def set_line_style(self, style: str) -> None:
         mx, my = MENUS["display"]
         self.vnc.click(mx, my, move_dur=self._d(0.12))
-        self.pause(0.20)
+        time.sleep(0.25)
         self.vnc.move(mx + 80, DISPLAY_ITEMS["line_style"], duration=self._d(0.12))
-        self.pause(0.32)
-        self.vnc.click(980, LINE_STYLE_ITEMS[style], move_dur=self._d(0.14))
-        self.pause(0.22)
+        time.sleep(0.42)
+        self.vnc.click(980, LINE_STYLE_ITEMS[style], move_dur=self._d(0.12))
+        time.sleep(0.32)
 
     def set_color(self, color: str) -> None:
         mx, my = MENUS["display"]
         self.vnc.click(mx, my, move_dur=self._d(0.12))
-        self.pause(0.20)
+        time.sleep(0.25)
         self.vnc.move(mx + 80, DISPLAY_ITEMS["color"], duration=self._d(0.12))
-        self.pause(0.32)
-        self.vnc.click(1000, COLOR_ITEMS[color], move_dur=self._d(0.14))
-        self.pause(0.22)
+        time.sleep(0.42)
+        self.vnc.click(1000, COLOR_ITEMS[color], move_dur=self._d(0.12))
+        time.sleep(0.32)
 
     def hide_selected(self) -> None:
         self.display("hide")

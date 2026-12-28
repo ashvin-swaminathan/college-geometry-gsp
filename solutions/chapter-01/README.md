@@ -17,16 +17,16 @@ Before working through the exercises, we build and save a reusable Geometer's Sk
 
 ## Section A: Preliminaries (§2, pp. 1–2)
 
-### Basic Constructions (§2)
-- [ ] Divide a given segment into $n$ equal parts
-- [ ] Divide a given segment in a given ratio (i) internally; (ii) externally
-- [ ] Fourth proportional to three given segments
-- [ ] Mean proportional to two given segments
-- [ ] Square equivalent to a given (i) rectangle; (ii) triangle
-- [ ] Square equivalent to the sum of two or more given squares
-- [ ] Two segments given their sum and difference
+### Basic Constructions (§2) — Complete (9/9)
+- [x] Divide a given segment into $n$ (= 5) equal parts (`secA_bc01_divide_equal_parts.gsp`)
+- [x] Divide a given segment in a given ratio (i) internally; (ii) externally (`secA_bc02_divide_ratio_int_ext.gsp`)
+- [x] Fourth proportional to three given segments (`secA_bc03_fourth_proportional.gsp`)
+- [x] Mean proportional to two given segments (`secA_bc04_mean_proportional.gsp`)
+- [x] Square equivalent to a given (i) rectangle; (ii) triangle (`secA_bc05_square_equiv_rect.gsp`)
+- [x] Square equivalent to the sum of two or more given squares (`secA_bc06_sum_of_squares.gsp`)
+- [x] Two segments given their sum and difference (`secA_bc07_sum_and_difference.gsp`)
 - [x] Tangents from a given point to a given circle (`secA_bc08_tangents_and_polar.gsp`)
-- [ ] Internal and external common tangents of two given circles
+- [x] Internal and external common tangents of two given circles (`secA_bc09_common_tangents.gsp`)
 
 ### Section A Exercises (p. 2)
 Construct a triangle, given:

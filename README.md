@@ -23,18 +23,34 @@ Recorded build: [`videos/00_custom_tools_library.mp4`](videos/00_custom_tools_li
 | **Tangents (Pt to Circle)** | Points $O, A, P$ | Tangent points $T_1, T_2$ and tangent lines $PT_1, PT_2$ to $(O, A)$ |
 | **Inverse Point** | Points $O, A, P$ | Inverse point $P'$ of $P$ with respect to $(O, A)$ |
 
-## Chapter I — Geometric Constructions (11 Dynamic Constructions & Videos)
+## Chapter I — Geometric Constructions
 
 Full notes, problem catalog, and synthetic proofs:
 - [`solutions/chapter-01/README.md`](solutions/chapter-01/README.md)
 - [`solutions/chapter-01/section-a.md`](solutions/chapter-01/section-a.md)
+- [`solutions/chapter-01/section-b.md`](solutions/chapter-01/section-b.md)
 - [`solutions/chapter-01/review-highlights.md`](solutions/chapter-01/review-highlights.md)
 - [`solutions/chapter-01/batch2-constructions-and-proofs.md`](solutions/chapter-01/batch2-constructions-and-proofs.md)
+
+### §2 Basic Constructions (Complete: 9/9)
+
+| Problem | Description | GSP Sketch | Recorded Video |
+|---|---|---|---|
+| **§2 BC-01** (p. 1) | Divide a given segment into 5 equal parts | [`secA_bc01_divide_equal_parts.gsp`](sketches/ch01/secA_bc01_divide_equal_parts.gsp) | [`ch01_secA_bc01_divide_equal_parts.mp4`](videos/ch01_secA_bc01_divide_equal_parts.mp4) |
+| **§2 BC-02** (p. 1) | Divide a segment in ratio $p:q$ internally and externally | [`secA_bc02_divide_ratio_int_ext.gsp`](sketches/ch01/secA_bc02_divide_ratio_int_ext.gsp) | [`ch01_secA_bc02_divide_ratio_int_ext.mp4`](videos/ch01_secA_bc02_divide_ratio_int_ext.mp4) |
+| **§2 BC-03** (p. 1) | Fourth proportional $x = bc/a$ to three segments | [`secA_bc03_fourth_proportional.gsp`](sketches/ch01/secA_bc03_fourth_proportional.gsp) | [`ch01_secA_bc03_fourth_proportional.mp4`](videos/ch01_secA_bc03_fourth_proportional.mp4) |
+| **§2 BC-04** (p. 2) | Mean proportional $x = \sqrt{ab}$ to two segments | [`secA_bc04_mean_proportional.gsp`](sketches/ch01/secA_bc04_mean_proportional.gsp) | [`ch01_secA_bc04_mean_proportional.mp4`](videos/ch01_secA_bc04_mean_proportional.mp4) |
+| **§2 BC-05** (p. 2) | Square equivalent to a given rectangle / triangle | [`secA_bc05_square_equiv_rect.gsp`](sketches/ch01/secA_bc05_square_equiv_rect.gsp) | [`ch01_secA_bc05_square_equiv_rect.mp4`](videos/ch01_secA_bc05_square_equiv_rect.mp4) |
+| **§2 BC-06** (p. 2) | Square equivalent to the sum of three given squares | [`secA_bc06_sum_of_squares.gsp`](sketches/ch01/secA_bc06_sum_of_squares.gsp) | [`ch01_secA_bc06_sum_of_squares.mp4`](videos/ch01_secA_bc06_sum_of_squares.mp4) |
+| **§2 BC-07** (p. 2) | Two segments given their sum $s$ and difference $d$ | [`secA_bc07_sum_and_difference.gsp`](sketches/ch01/secA_bc07_sum_and_difference.gsp) | [`ch01_secA_bc07_sum_and_difference.mp4`](videos/ch01_secA_bc07_sum_and_difference.mp4) |
+| **§2 BC-08** (p. 2) | Tangents from external point $P$ to $(O, A)$, polar chord & inverse $P'$ | [`secA_bc08_tangents_and_polar.gsp`](sketches/ch01/secA_bc08_tangents_and_polar.gsp) | [`ch01_secA_bc08_tangents_and_polar.mp4`](videos/ch01_secA_bc08_tangents_and_polar.mp4) |
+| **§2 BC-09** (p. 2) | External and internal common tangents of two circles | [`secA_bc09_common_tangents.gsp`](sketches/ch01/secA_bc09_common_tangents.gsp) | [`ch01_secA_bc09_common_tangents.mp4`](videos/ch01_secA_bc09_common_tangents.mp4) |
+
+### Toolkit Showcase & Chapter I Exercises
 
 | Problem | Description | GSP Sketch | Recorded Video |
 |---|---|---|---|
 | **Toolkit Showcase** | Euler Line ($O, N, H$), Circumcircle, Incircle, Orthocenter & Nine-Point Circle via Custom Tools | [`00_euler_line_custom_tools.gsp`](sketches/ch01/00_euler_line_custom_tools.gsp) | [`ch01_00_euler_line_custom_tools.mp4`](videos/ch01_00_euler_line_custom_tools.mp4) |
-| **Ch. I, §2, BC 8** (p. 2) | Tangents from external point $P$ to $(O, A)$, polar chord $T_1T_2$, and inverse point $P'$ | [`secA_bc08_tangents_and_polar.gsp`](sketches/ch01/secA_bc08_tangents_and_polar.gsp) | [`ch01_secA_bc08_tangents_and_polar.mp4`](videos/ch01_secA_bc08_tangents_and_polar.mp4) |
 | **Ch. I, §2, Ex. 5** (p. 2) | Construct $\triangle ABC$ given $a, b, m_a$ (with live draggable given segments) | [`secA_ex05_triangle_a_b_ma.gsp`](sketches/ch01/secA_ex05_triangle_a_b_ma.gsp) | [`ch01_secA_ex05_triangle_a_b_ma.mp4`](videos/ch01_secA_ex05_triangle_a_b_ma.mp4) |
 | **Ch. I, §10, Ex. 6** (p. 10) | Circle centered at $P$ bisecting a given circle $(O, A)$ | [`secB_ex06_bisecting_circle.gsp`](sketches/ch01/secB_ex06_bisecting_circle.gsp) | [`ch01_secB_ex06_bisecting_circle.mp4`](videos/ch01_secB_ex06_bisecting_circle.mp4) |
 | **Ch. I, §10, Ex. 14** (p. 11) | Construct $\triangle ABC$ given altitude $h_a$ and sub-triangle circumradii $R_1, R_2$ | [`secB_ex14_altitude_two_circumradii.gsp`](sketches/ch01/secB_ex14_altitude_two_circumradii.gsp) | [`ch01_secB_ex14_altitude_two_circumradii.mp4`](videos/ch01_secB_ex14_altitude_two_circumradii.mp4) |
@@ -59,8 +75,8 @@ college-geometry-gsp/
 ## Roadmap Across *College Geometry*
 
 - [x] **Toolkit:** Master 7-tool GSP Custom Tools Library (`tools/CollegeGeometryTools.gsp`)
-- [ ] **Chapter I:** Geometric Constructions *(in progress — 11 constructions, proofs & videos complete)*
-- [ ] **Chapter II:** Similitude and Homothecy
+- [ ] **Chapter I:** Geometric Constructions *(in progress — §2 Basic Constructions 9/9 complete + 10 exercises & review highlights complete)*
+- [ ] **Chapter II:** Similitude and Homothecy *(in progress — roadmap & Part 1 ready)*
 - [ ] **Chapter III:** Properties of the Triangle
 - [ ] **Chapter IV:** The Quadrilateral
 - [ ] **Chapter V:** The Simson Line
