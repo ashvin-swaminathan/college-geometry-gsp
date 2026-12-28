@@ -55,7 +55,7 @@ def build_c11_ex01(d: GSPDriver) -> None:
 # Locus of D (and projection of D on B'C') is the internal angle bisector of <A!
 def build_c11_ex02(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secC_s11_ex02_locus_equal_perps.mp4")
-    A, B, C = (440, 780), (1540, 1140), (1440, 380)
+    A, B, C = (660, 780), (1580, 1100), (1480, 420)
     d.add_point(A, "A"); d.add_point(B, "B"); d.add_point(C, "C")
     d.construct_ray(A, B); d.style(color="black", pattern="solid", weight="thick")
     d.construct_ray(A, C); d.style(color="black", pattern="solid", weight="thick")
@@ -152,7 +152,7 @@ def build_c11_ex03(d: GSPDriver) -> None:
 def build_c14_ex19(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secC_s14_ex19_right_tri_in_circle.mp4")
     O, Rpt = (980, 820), (1320, 820)  # R = 340
-    P, Q = (740, 580), (1240, 620)
+    P, Q = (780, 630), (1180, 650)    # strictly interior to (O), Thales circle cleanly crosses (O)!
     d.add_point(O, "O"); d.add_point(Rpt); d.add_point(P, "P"); d.add_point(Q, "Q")
     c_o = g.Circle(O, 340.0)
     d.construct_circle(O, Rpt); d.style(color="black", pattern="solid", weight="thick")
@@ -197,7 +197,7 @@ def build_c14_ex19(d: GSPDriver) -> None:
     r.draw_triangle(d, A, B, C, color="blue", weight="thick")
     d.deselect(); d.pause(0.25)
     d.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa/secC_s14_ex19.png")
-    d.drag_vertex(P, [(780, 520), (700, 640), (740, 580)], step_dur=0.6)
+    d.drag_vertex(P, [(820, 600), (740, 660), (780, 630)], step_dur=0.6)
     d.finish_problem("sketches/ch01/secC_s14_ex19_right_tri_in_circle.gsp")
 
 

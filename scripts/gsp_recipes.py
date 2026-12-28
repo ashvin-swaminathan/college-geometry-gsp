@@ -368,10 +368,14 @@ def construct_apollonian_circle(
     D = g.lerp(A, B, p_len / (p_len - q_len))
     avoid2 = avoid + [C, D]
 
-    # Pick a click strictly OUTSIDE segment AB so we select line(A, B) rather than segment(A, B)
+    # Pick a click strictly OUTSIDE both segment AB and segment CD so we always select line(A, B) alone!
     ab_len = g.dist(A, B)
+    t_c = p_len / (p_len + q_len)
+    t_d = p_len / (p_len - q_len)
+    s_min = min(0.0, t_c * ab_len, t_d * ab_len)
+    s_max = max(ab_len, t_c * ab_len, t_d * ab_len)
     ab_pt1 = None
-    for s in [-140.0, ab_len + 140.0, -240.0, ab_len + 240.0, -70.0, ab_len + 70.0]:
+    for s in [s_max + 110.0, s_min - 110.0, s_max + 190.0, s_min - 190.0, s_max + 65.0, s_min - 65.0]:
         cand = (A[0] + ux * s, A[1] + uy * s)
         if BOUNDS[0] <= cand[0] <= BOUNDS[2] and BOUNDS[1] <= cand[1] <= BOUNDS[3]:
             if all(g.dist(cand, p) >= 35.0 for p in avoid2):
@@ -392,15 +396,22 @@ def construct_apollonian_circle(
     lext_pt = g.pick_safe_click_on_line(l_ext, avoid2, bounds=BOUNDS)
     d.construct_intersection(lext_pt, ab_pt1)
 
-    # Circle on diameter CD
+    # Circle on diameter CD (select CD strictly away from A, B, O, C, D!)
     d.construct_segment(C, D)
     O = g.midpoint(C, D)
-    d.construct_midpoint(O)
+    cd_avoid = [A, B, O, C, D]
+    cd_click = O
+    for t_try in [0.18, 0.82, 0.34, 0.66, 0.12, 0.88, 0.42, 0.58]:
+        cand = g.lerp(C, D, t_try)
+        if all(g.dist(cand, p) >= 32.0 for p in cd_avoid):
+            cd_click = cand
+            break
+    d.construct_midpoint(cd_click)
     d.construct_circle(O, C)
     d.style(color=color, pattern=pattern, weight=weight)
 
-    # Hide all auxiliary division objects (keep AB segment if user drew it, hide full line AB)
-    to_hide = [ray_au_click, par_b_pt, c_q_pt, P_pt, Q_plus, Q_minus, lint_pt, lext_pt, ab_pt1, g.lerp(C, D, 0.27), O, C, D]
+    # Hide all auxiliary division objects (never touch A or B!)
+    to_hide = [ray_au_click, par_b_pt, c_q_pt, P_pt, Q_plus, Q_minus, lint_pt, lext_pt, ab_pt1, cd_click, O, C, D]
     d.select_objects(*to_hide)
     d.hide_selected()
     return (O, g.Circle(O, g.dist(O, C)))
