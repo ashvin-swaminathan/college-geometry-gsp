@@ -284,18 +284,22 @@ class GSPDriver:
     def set_line_style(self, style: str) -> None:
         mx, my = MENUS["display"]
         self.vnc.click(mx, my, move_dur=self._d(0.12))
-        time.sleep(0.25)
+        time.sleep(0.28)
         self.vnc.move(mx + 80, DISPLAY_ITEMS["line_style"], duration=self._d(0.12))
-        time.sleep(0.42)
+        time.sleep(0.20)
+        self.vnc.move(mx + 140, DISPLAY_ITEMS["line_style"], duration=self._d(0.08))
+        time.sleep(0.32)
         self.vnc.click(980, LINE_STYLE_ITEMS[style], move_dur=self._d(0.12))
         time.sleep(0.32)
 
     def set_color(self, color: str) -> None:
         mx, my = MENUS["display"]
         self.vnc.click(mx, my, move_dur=self._d(0.12))
-        time.sleep(0.25)
+        time.sleep(0.28)
         self.vnc.move(mx + 80, DISPLAY_ITEMS["color"], duration=self._d(0.12))
-        time.sleep(0.42)
+        time.sleep(0.20)
+        self.vnc.move(mx + 140, DISPLAY_ITEMS["color"], duration=self._d(0.08))
+        time.sleep(0.32)
         self.vnc.click(1000, COLOR_ITEMS[color], move_dur=self._d(0.12))
         time.sleep(0.32)
 

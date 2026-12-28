@@ -75,7 +75,7 @@ def build_ex03(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secA_ex03_triangle_a_B_C.mp4")
     a1, a2, seg_a, la = r.add_given_segment(d, (220, 210), (680, 210))
     vB, b1, b2 = r.add_given_angle(d, (820, 320), len_ray=140, deg1=0, deg2=-52, label="B0")
-    vC, c1, c2 = r.add_given_angle(d, (1240, 320), len_ray=140, deg1=180, deg2=120, label="C0")
+    vC, c1, c2 = r.add_given_angle(d, (1240, 320), len_ray=140, deg1=180, deg2=-120, label="C0")
 
     B, X = (700, 920), (1600, 920)
     d.add_point(B, "B"); d.add_point(X)
@@ -177,18 +177,19 @@ def build_ex07(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secA_ex07_triangle_A_ha_ta.mp4")
     h1, h2, seg_h, lh = r.add_given_segment(d, (220, 200), (500, 200))  # h_a = 280
     t1, t2, seg_t, lt = r.add_given_segment(d, (220, 265), (540, 265))  # t_a = 320 (> h_a!)
-    vA, a1, a2 = r.add_given_angle(d, (920, 210), len_ray=140, deg1=120, deg2=60, label="A0")
+    vA, a1, a2 = r.add_given_angle(d, (920, 290), len_ray=120, deg1=120, deg2=60, label="A0")
 
     # Bisect given angle A0 to get half-angle (a1 - vA - M_bis)
     d.construct_angle_bisector(a1, vA, a2); d.style(color="sky", pattern="dashed", weight="thin")
     bis0 = g.angle_bisector(a1, vA, a2)
     b0x, b0y = bis0.direction()
     d.construct_circle(vA, a1)
-    c_a0 = g.Circle(vA, 140.0)
-    M0 = (vA[0] + b0x * 140.0, vA[1] + b0y * 140.0)
+    c_a0 = g.Circle(vA, 120.0)
+    M0 = (vA[0] + b0x * 120.0, vA[1] + b0y * 120.0)
     c_a0_pt = g.pick_safe_click_on_circle(c_a0, [vA, a1, a2, M0], bounds=BOUNDS)
-    d.construct_intersection(c_a0_pt, (vA[0] + b0x * 90, vA[1] + b0y * 90))
+    d.construct_intersection(c_a0_pt, (vA[0] + b0x * 75, vA[1] + b0y * 75))
     d.select_objects(c_a0_pt); d.hide_selected()
+    d.construct_segment(vA, M0); d.style(color="sky", pattern="dashed", weight="thin")
 
     # Base line l through D = (1020, 1020), erect perp of length h_a -> A
     D, X = (1020, 1020), (1680, 1020)
@@ -396,7 +397,7 @@ def build_ex13(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secA_ex13_parallelogram_AB_AC_B.mp4")
     ab1, ab2, seg_ab, lab = r.add_given_segment(d, (220, 200), (540, 200))  # AB = 320
     ac1, ac2, seg_ac, lac = r.add_given_segment(d, (220, 265), (640, 265))  # AC = 420
-    vB, b1, b2 = r.add_given_angle(d, (920, 310), len_ray=140, deg1=180, deg2=112, label="B0")
+    vB, b1, b2 = r.add_given_angle(d, (920, 310), len_ray=140, deg1=180, deg2=-112, label="B0")
 
     A, X = (680, 940), (1500, 940)
     d.add_point(A, "A"); d.add_point(X)
@@ -433,7 +434,7 @@ def build_ex14(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secA_ex14_parallelogram_AB_BD_ABD.mp4")
     ab1, ab2, seg_ab, lab = r.add_given_segment(d, (220, 200), (580, 200))  # AB = 360
     bd1, bd2, seg_bd, lbd = r.add_given_segment(d, (220, 265), (560, 265))  # BD = 340
-    vB, b1, b2 = r.add_given_angle(d, (920, 310), len_ray=140, deg1=180, deg2=132, label="B0")
+    vB, b1, b2 = r.add_given_angle(d, (920, 310), len_ray=140, deg1=180, deg2=-132, label="B0")
 
     A, X = (680, 960), (1500, 960)
     d.add_point(A, "A"); d.add_point(X)

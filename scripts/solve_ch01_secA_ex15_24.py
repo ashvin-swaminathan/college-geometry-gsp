@@ -21,10 +21,10 @@ def build_ex15(d: GSPDriver) -> None:
     ab1, ab2, seg_ab, lab = r.add_given_segment(d, (220, 195), (620, 195))  # AB = 400
     ad1, ad2, seg_ad, lad = r.add_given_segment(d, (220, 260), (500, 260))  # AD = 280
     vA, a1, a2 = r.add_given_angle(d, (740, 310), len_ray=125, deg1=0, deg2=-75, label="A0")
-    vB, b1, b2 = r.add_given_angle(d, (1120, 310), len_ray=125, deg1=180, deg2=108, label="B0")
-    vC, c1, c2 = r.add_given_angle(d, (1480, 200), len_ray=125, deg1=108, deg2=200, label="C0")
+    vB, b1, b2 = r.add_given_angle(d, (1120, 310), len_ray=125, deg1=180, deg2=-108, label="B0")
+    vC, c1, c2 = r.add_given_angle(d, (1480, 210), len_ray=125, deg1=72, deg2=172, label="C0")
 
-    A, X = (660, 1080), (1500, 1080)
+    A, X = (660, 1020), (1500, 1020)
     d.add_point(A, "A"); d.add_point(X)
     B = r.lay_off_on_ray(d, A, X, seg_ab, lab, label="B")
     d.construct_segment(A, B)
@@ -70,7 +70,7 @@ def build_ex16(d: GSPDriver) -> None:
     bc1, bc2, seg_bc, lbc = r.add_given_segment(d, (220, 255), (620, 255))  # BC = 400
     cd1, cd2, seg_cd, lcd = r.add_given_segment(d, (220, 315), (540, 315))  # CD = 320
     vB, b1, b2 = r.add_given_angle(d, (800, 310), len_ray=125, deg1=0, deg2=-78, label="B0")
-    vC, c1, c2 = r.add_given_angle(d, (1240, 310), len_ray=125, deg1=180, deg2=110, label="C0")
+    vC, c1, c2 = r.add_given_angle(d, (1240, 310), len_ray=125, deg1=180, deg2=-110, label="C0")
 
     B, X = (680, 1060), (1540, 1060)
     d.add_point(B, "B"); d.add_point(X)
@@ -103,8 +103,8 @@ def build_ex17(d: GSPDriver) -> None:
     ad1, ad2, seg_ad, lad = r.add_given_segment(d, (220, 195), (540, 195))  # AD = 320
     cd1, cd2, seg_cd, lcd = r.add_given_segment(d, (220, 260), (500, 260))  # CD = 280
     vA, a1, a2 = r.add_given_angle(d, (740, 310), len_ray=125, deg1=0, deg2=-78, label="A0")
-    vB, b1, b2 = r.add_given_angle(d, (1120, 310), len_ray=125, deg1=180, deg2=102, label="B0")
-    vC, c1, c2 = r.add_given_angle(d, (1480, 210), len_ray=125, deg1=102, deg2=196, label="C0")
+    vB, b1, b2 = r.add_given_angle(d, (1120, 310), len_ray=125, deg1=180, deg2=-102, label="B0")
+    vC, c1, c2 = r.add_given_angle(d, (1480, 210), len_ray=125, deg1=78, deg2=174, label="C0")
 
     # Place A and horizontal ray AX (along AB); lay off AD at angle A
     A, X = (620, 1080), (1560, 1080)
@@ -393,7 +393,7 @@ def build_ex23(d: GSPDriver) -> None:
     q1, q2, seg_q, lq = r.add_given_segment(d, (220, 325), (420, 325))  # q = 200
 
     # Step 1: Fourth proportional y = a*p/q (on ray 1: OQ=q, OP=p; on ray 2: OA=a -> OY=y)
-    O, U1, U2 = (400, 1120), (1560, 1120), (1180, 560)
+    O, U1, U2 = (560, 1060), (1560, 1060), (1280, 520)
     d.add_point(O, "O"); d.add_point(U1); d.add_point(U2)
     d.construct_ray(O, U1); d.style(color="sky", pattern="dashed", weight="thin")
     d.construct_ray(O, U2); d.style(color="sky", pattern="dashed", weight="thin")
@@ -410,7 +410,7 @@ def build_ex23(d: GSPDriver) -> None:
 
     # Step 2: Mean proportional x = sqrt(a * y) along bottom right!
     ly = g.dist(O, Y)
-    K, Xr = (860, 1020), (1820, 1020)
+    K, Xr = (940, 1020), (1860, 1020)
     d.add_point(K, "K"); d.add_point(Xr)
     d.construct_ray(K, Xr); d.style(color="sky", pattern="dashed", weight="thin")
     L = r.lay_off_on_ray(d, K, Xr, seg_a, la, label="L", hide_ray=True, hide_dir_pt=False, ray_already_exists=True)

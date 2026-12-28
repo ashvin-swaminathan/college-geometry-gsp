@@ -157,8 +157,15 @@ def copy_angle_to_ray(
     d.construct_circle_by_radius(v_dst, rad_pt)
     c_d = g.Circle(v_dst, r)
     c_d_pt = g.pick_safe_click_on_circle(c_d, [v_dst, dir_dst, W1], bounds=BOUNDS)
-    ray_click = (v_dst[0] + dx * (r + 90.0), v_dst[1] + dy * (r + 90.0))
-    if not (BOUNDS[0] <= ray_click[0] <= BOUNDS[2] and BOUNDS[1] <= ray_click[1] <= BOUNDS[3]):
+    ray_avoid = [v_dst, dir_dst, W1, g.midpoint(v_dst, dir_dst)]
+    ray_click = None
+    for dist_try in [r * 0.52, r + 95.0, r + 155.0, r * 0.32, r + 55.0]:
+        cand = (v_dst[0] + dx * dist_try, v_dst[1] + dy * dist_try)
+        if BOUNDS[0] <= cand[0] <= BOUNDS[2] and BOUNDS[1] <= cand[1] <= BOUNDS[3]:
+            if all(g.dist(cand, p) >= 30.0 for p in ray_avoid):
+                ray_click = cand
+                break
+    if ray_click is None:
         ray_click = (v_dst[0] + dx * (r * 0.55), v_dst[1] + dy * (r * 0.55))
     d.construct_intersection(c_d_pt, ray_click)
 
@@ -184,10 +191,202 @@ def copy_angle_to_ray(
     to_hide = [chord_pt, c_d_pt2, c_ch_pt, W1, W2, W2_other]
     d.select_objects(*to_hide)
     d.hide_selected()
-    return g.Line(v_dst, W2)
+
+    # Re-select the newly constructed ray so an immediate d.style(...) styles it cleanly!
+    out_line = g.Line(v_dst, W2)
+    ox, oy = out_line.direction()
+    for d_try in [r * 0.55, r + 90.0, r * 0.35]:
+        rc = (v_dst[0] + ox * d_try, v_dst[1] + oy * d_try)
+        if BOUNDS[0] <= rc[0] <= BOUNDS[2] and BOUNDS[1] <= rc[1] <= BOUNDS[3]:
+            if all(g.dist(rc, p) >= 28.0 for p in [v_dst, W2, dir_dst]):
+                d.select_objects(rc)
+                break
+    return out_line
 
 
 def draw_triangle(d: GSPDriver, A: Pt, B: Pt, C: Pt, color: str = "blue", weight: str = "thick") -> None:
     for u, v in [(A, B), (B, C), (C, A)]:
         d.construct_segment(u, v)
         d.style(color=color, pattern="solid", weight=weight)
+
+
+def construct_parallel_at_distance(
+    d: GSPDriver,
+    A: Pt,
+    B: Pt,
+    h_seg_click: Pt,
+    h_len: float,
+    above: bool = True,
+    line_exists: bool = True,
+    color: str = "green",
+    pattern: str = "dashed",
+    weight: str = "medium",
+) -> Tuple[Pt, g.Line]:
+    """
+    Construct the line parallel to AB at distance h_len on the requested side
+    (above=True means negative y normal if A->B goes right).
+    Returns (foot_shifted_point_P, parallel_Line).
+    """
+    l_ab = g.Line(A, B)
+    ux, uy = l_ab.direction()
+    # Screen coords: +y is down. Left normal of (ux, uy) is (uy, -ux) -> if ux>0, uy=0, that's (0, -1) = UP!
+    nx, ny = (uy, -ux) if above else (-uy, ux)
+    P = (A[0] + nx * h_len, A[1] + ny * h_len)
+    P_other = (A[0] - nx * h_len, A[1] - ny * h_len)
+
+    if not line_exists:
+        d.construct_line(A, B)
+    ab_click = g.lerp(A, B, 0.27)
+    d.construct_perp(A, ab_click)
+    perp_a = g.perp_line(A, l_ab)
+    d.construct_circle_by_radius(A, h_seg_click)
+    c_h = g.Circle(A, h_len)
+    avoid = [A, B, P, P_other]
+    c_pt = g.pick_safe_click_on_circle(c_h, avoid, bounds=BOUNDS)
+    perp_pt = g.pick_safe_click_on_line(perp_a, avoid, bounds=BOUNDS)
+    d.construct_intersection(c_pt, perp_pt)
+    d.construct_parallel(P, ab_click)
+    d.style(color=color, pattern=pattern, weight=weight)
+    d.select_objects(c_pt, perp_pt, P, P_other)
+    d.hide_selected()
+    return (P, g.parallel_line(P, l_ab))
+
+
+def construct_locus7_circle(
+    d: GSPDriver,
+    A: Pt,
+    B: Pt,
+    v_ang: Pt,
+    p1_ang: Pt,
+    p2_ang: Pt,
+    above: bool = True,
+    seg_ab_exists: bool = True,
+    color: str = "green",
+    pattern: str = "dashed",
+    weight: str = "medium",
+) -> Tuple[Pt, g.Circle]:
+    """
+    Construct the Locus 7 circle through A and B on whose arc (on the `above`
+    side of A->B) segment AB subtends the given angle (p1_ang - v_ang - p2_ang).
+    Works universally for acute, right, and obtuse angles!
+    Returns (center_O, Circle).
+    """
+    # Compute angle magnitude alpha in (0, pi)
+    v1 = (p1_ang[0] - v_ang[0], p1_ang[1] - v_ang[1])
+    v2 = (p2_ang[0] - v_ang[0], p2_ang[1] - v_ang[1])
+    dot = v1[0] * v2[0] + v1[1] * v2[1]
+    alpha = math.acos(max(-1.0, min(1.0, dot / (math.hypot(*v1) * math.hypot(*v2)))))
+
+    # Determine orientation needed to place tangent ray AT on the OPPOSITE side of AB from the desired arc.
+    # Screen coords: cross(AB, AT) > 0 puts AT on the "below" (clockwise/+y when AB goes right) side.
+    # We want AT on the opposite side of `above`: i.e. want_cross > 0 if above else < 0.
+    src_cross = v1[0] * v2[1] - v1[1] * v2[0]
+    want_cross = 1.0 if above else -1.0
+    same_orient = (src_cross * want_cross) > 0
+
+    ray_at = copy_angle_to_ray(d, v_ang, p1_ang, p2_ang, A, B, same_orientation=same_orient, ray_dst_exists=seg_ab_exists)
+    # Pick a click on the POSITIVE side of the ray from A!
+    ux, uy = ray_at.direction()
+    at_click = (A[0] + ux * 160.0, A[1] + uy * 160.0)
+    if not (BOUNDS[0] <= at_click[0] <= BOUNDS[2] and BOUNDS[1] <= at_click[1] <= BOUNDS[3]):
+        at_click = (A[0] + ux * 90.0, A[1] + uy * 90.0)
+
+    d.construct_perp(A, at_click)
+    perp_at = g.perp_line(A, ray_at)
+
+    # Perpendicular bisector of AB using our Custom Tool!
+    d.invoke_tool("Perp Bisector", A, B)
+    pb_ab = g.perp_bisector(A, B)
+    O = g.line_line_intersect(perp_at, pb_ab)
+    avoid = [A, B, O, at_click]
+    perp_pt = g.pick_safe_click_on_line(perp_at, avoid, bounds=BOUNDS)
+    pb_pt = g.pick_safe_click_on_line(pb_ab, avoid, bounds=BOUNDS)
+    d.construct_intersection(perp_pt, pb_pt)
+    d.construct_circle(O, A)
+    d.style(color=color, pattern=pattern, weight=weight)
+    d.select_objects(at_click, perp_pt, pb_pt, O)
+    d.hide_selected()
+    return (O, g.Circle(O, g.dist(O, A)))
+
+
+def construct_apollonian_circle(
+    d: GSPDriver,
+    A: Pt,
+    B: Pt,
+    p_seg_click: Pt,
+    p_len: float,
+    q_seg_click: Pt,
+    q_len: float,
+    color: str = "green",
+    pattern: str = "dashed",
+    weight: str = "medium",
+) -> Tuple[Pt, g.Circle]:
+    """
+    Construct the Apollonian circle {M : MA / MB = p_len / q_len} via internal
+    and external division points C, D of segment AB. Assumes p_len != q_len.
+    Returns (center_O, Circle).
+    """
+    l_ab = g.Line(A, B)
+    ux, uy = l_ab.direction()
+    nx, ny = (uy, -ux)  # upward normal when A->B goes right
+    # Auxiliary ray from A in direction (nx, ny)
+    U = (A[0] + nx * 160.0, A[1] + ny * 160.0)
+    d.add_point(U)
+    d.construct_ray(A, U)
+    P_pt = lay_off_on_ray(d, A, U, p_seg_click, p_len, hide_ray=False, hide_dir_pt=True, ray_already_exists=True)
+    ray_au_click = (A[0] + nx * (p_len + 70.0), A[1] + ny * (p_len + 70.0))
+
+    # Line through B parallel to AU
+    d.construct_parallel(B, (A[0] + nx * (p_len * 0.5), A[1] + ny * (p_len * 0.5)))
+    par_b = g.Line(B, (B[0] + nx * 100.0, B[1] + ny * 100.0))
+    d.construct_circle_by_radius(B, q_seg_click)
+    c_q = g.Circle(B, q_len)
+    Q_plus = (B[0] + nx * q_len, B[1] + ny * q_len)   # same side as P_pt -> gives external D
+    Q_minus = (B[0] - nx * q_len, B[1] - ny * q_len)  # opposite side -> gives internal C
+    avoid = [A, B, P_pt, Q_plus, Q_minus]
+    c_q_pt = g.pick_safe_click_on_circle(c_q, avoid, bounds=BOUNDS)
+    par_b_pt = g.pick_safe_click_on_line(par_b, avoid, bounds=BOUNDS)
+    d.construct_intersection(c_q_pt, par_b_pt)
+
+    # Line AB (ensure full line exists for external intersection D)
+    d.construct_line(A, B)
+    C = g.lerp(A, B, p_len / (p_len + q_len))
+    D = g.lerp(A, B, p_len / (p_len - q_len))
+    avoid2 = avoid + [C, D]
+
+    # Pick a click strictly OUTSIDE segment AB so we select line(A, B) rather than segment(A, B)
+    ab_len = g.dist(A, B)
+    ab_pt1 = None
+    for s in [-140.0, ab_len + 140.0, -240.0, ab_len + 240.0, -70.0, ab_len + 70.0]:
+        cand = (A[0] + ux * s, A[1] + uy * s)
+        if BOUNDS[0] <= cand[0] <= BOUNDS[2] and BOUNDS[1] <= cand[1] <= BOUNDS[3]:
+            if all(g.dist(cand, p) >= 35.0 for p in avoid2):
+                ab_pt1 = cand
+                break
+    if ab_pt1 is None:
+        ab_pt1 = g.pick_safe_click_on_line(l_ab, avoid2, bounds=BOUNDS)
+
+    # Internal point C = (P_pt Q_minus) n (AB)
+    d.construct_line(P_pt, Q_minus)
+    l_int = g.Line(P_pt, Q_minus)
+    lint_pt = g.pick_safe_click_on_line(l_int, avoid2, bounds=BOUNDS)
+    d.construct_intersection(lint_pt, ab_pt1)
+
+    # External point D = (P_pt Q_plus) n (AB)
+    d.construct_line(P_pt, Q_plus)
+    l_ext = g.Line(P_pt, Q_plus)
+    lext_pt = g.pick_safe_click_on_line(l_ext, avoid2, bounds=BOUNDS)
+    d.construct_intersection(lext_pt, ab_pt1)
+
+    # Circle on diameter CD
+    d.construct_segment(C, D)
+    O = g.midpoint(C, D)
+    d.construct_midpoint(O)
+    d.construct_circle(O, C)
+    d.style(color=color, pattern=pattern, weight=weight)
+
+    # Hide all auxiliary division objects (keep AB segment if user drew it, hide full line AB)
+    to_hide = [ray_au_click, par_b_pt, c_q_pt, P_pt, Q_plus, Q_minus, lint_pt, lext_pt, ab_pt1, g.lerp(C, D, 0.27), O, C, D]
+    d.select_objects(*to_hide)
+    d.hide_selected()
+    return (O, g.Circle(O, g.dist(O, C)))
