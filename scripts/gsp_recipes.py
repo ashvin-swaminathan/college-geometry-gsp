@@ -9,6 +9,8 @@ from __future__ import annotations
 import math
 from typing import Optional, Tuple
 
+import numpy as np
+
 import geom as g
 from gsp_driver import BOUNDS, GSPDriver
 
@@ -86,16 +88,60 @@ def lay_off_on_ray(
             if not has_red_dot:
                 d.add_point(dir_pt)
         d.construct_ray(origin, dir_pt)
+    f_before = d.vnc.get_frame() if hasattr(d.vnc, "get_frame") else None
     d.construct_circle_by_radius(origin, seg_click_pt)
-    c = g.Circle(origin, seg_len)
+    actual_r = seg_len
+    c_pt = None
+    if f_before is not None:
+        f_after = d.vnc.get_frame()
+        diff = np.abs(f_after.astype(np.int16) - f_before.astype(np.int16)).max(axis=2)
+        h_img, w_img = diff.shape
+        r_lo = max(14, int(round(seg_len)) - 38)
+        r_hi = int(round(seg_len)) + 38
+        radii_found = []
+        best_pt = None
+        for deg in range(15, 360, 20):
+            rad = math.radians(deg)
+            ca, sa = math.cos(rad), math.sin(rad)
+            band = []
+            for rr in range(r_lo, r_hi + 1):
+                px = int(round(origin[0] + ca * rr))
+                py = int(round(origin[1] + sa * rr))
+                if not (BOUNDS[0] <= px <= BOUNDS[2] and BOUNDS[1] <= py <= BOUNDS[3]):
+                    continue
+                if 0 <= py < h_img and 0 <= px < w_img and diff[py, px] > 45:
+                    band.append(rr)
+                elif band:
+                    break
+            if band:
+                rmid = 0.5 * (band[0] + band[-1])
+                px = int(round(origin[0] + ca * rmid))
+                py = int(round(origin[1] + sa * rmid))
+                patch = f_before[max(0, py - 3):py + 4, max(0, px - 3):px + 4]
+                if patch.size > 0 and patch.min() > 235:
+                    radii_found.append(rmid)
+                    if best_pt is None and all(g.dist((px, py), p) >= 28.0 for p in [origin, dir_pt, end_pt]):
+                        best_pt = (float(px), float(py))
+        if radii_found:
+            actual_r = float(np.median(radii_found))
+            end_pt = (origin[0] + ux * actual_r, origin[1] + uy * actual_r)
+        if best_pt is not None:
+            c_pt = best_pt
+    c = g.Circle(origin, actual_r)
     avoid = [origin, dir_pt, end_pt]
-    c_pt = g.pick_safe_click_on_circle(c, avoid, bounds=BOUNDS)
-    # Pick a point on the ray close to origin first (minimizes any angular lever-arm drift!)
+    if c_pt is None:
+        c_pt = g.pick_safe_click_on_circle(c, avoid, bounds=BOUNDS)
+    # Pick a point on the ray close to origin first (minimizes angular drift AND skips existing red dots!)
     ray_click = None
-    for dist_try in [seg_len * 0.50, seg_len * 0.35, seg_len * 0.68, seg_len + 70.0, seg_len + 110.0]:
+    for dist_try in [actual_r * 0.50, actual_r * 0.35, actual_r * 0.68, actual_r * 0.25, actual_r * 0.80, actual_r + 70.0, actual_r + 110.0]:
         cand = (origin[0] + ux * dist_try, origin[1] + uy * dist_try)
         if BOUNDS[0] <= cand[0] <= BOUNDS[2] and BOUNDS[1] <= cand[1] <= BOUNDS[3]:
             if all(g.dist(cand, p) >= 28.0 for p in avoid):
+                if f_before is not None:
+                    ix, iy = int(round(cand[0])), int(round(cand[1]))
+                    box = f_before[max(0, iy - 12):iy + 13, max(0, ix - 12):ix + 13]
+                    if box.size > 0 and ((box[:, :, 0] > 160) & (box[:, :, 1] < 90) & (box[:, :, 2] < 90)).sum() >= 6:
+                        continue
                 ray_click = cand
                 break
     if ray_click is None:
