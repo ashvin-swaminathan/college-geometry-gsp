@@ -39,15 +39,22 @@ def add_given_angle(
     label: Optional[str] = None,
 ) -> Tuple[Pt, Pt, Pt]:
     """Place a draggable given angle (P1 - V - P2) with rays; returns (V, P1, P2)."""
-    p1 = (vertex[0] + len_ray * math.cos(math.radians(deg1)), vertex[1] + len_ray * math.sin(math.radians(deg1)))
-    p2 = (vertex[0] + len_ray * math.cos(math.radians(deg2)), vertex[1] + len_ray * math.sin(math.radians(deg2)))
+    vx, vy = float(round(vertex[0])), float(round(vertex[1]))
+    vertex = (vx, vy)
+    p1 = (
+        float(round(vx + len_ray * math.cos(math.radians(deg1)))),
+        float(round(vy + len_ray * math.sin(math.radians(deg1)))),
+    )
+    p2 = (
+        float(round(vx + len_ray * math.cos(math.radians(deg2)))),
+        float(round(vy + len_ray * math.sin(math.radians(deg2)))),
+    )
     d.add_point(vertex, label)
     d.add_point(p1)
     d.add_point(p2)
     d.construct_segment(vertex, p1)
     d.style(color="red", pattern="solid", weight="medium")
     d.construct_segment(vertex, p2)
-    d.style(color="red", pattern="solid", weight="medium")
     return (vertex, p1, p2)
 
 
@@ -75,10 +82,16 @@ def lay_off_on_ray(
     c = g.Circle(origin, seg_len)
     avoid = [origin, dir_pt, end_pt]
     c_pt = g.pick_safe_click_on_circle(c, avoid, bounds=BOUNDS)
-    # Pick a point on the ray strictly on the positive side of origin
-    ray_click = (origin[0] + ux * (seg_len + 110.0), origin[1] + uy * (seg_len + 110.0))
-    if not (BOUNDS[0] <= ray_click[0] <= BOUNDS[2] and BOUNDS[1] <= ray_click[1] <= BOUNDS[3]):
-        ray_click = (origin[0] + ux * (seg_len * 0.55), origin[1] + uy * (seg_len * 0.55))
+    # Pick a point on the ray close to origin first (minimizes any angular lever-arm drift!)
+    ray_click = None
+    for dist_try in [seg_len * 0.50, seg_len * 0.35, seg_len * 0.68, seg_len + 70.0, seg_len + 110.0]:
+        cand = (origin[0] + ux * dist_try, origin[1] + uy * dist_try)
+        if BOUNDS[0] <= cand[0] <= BOUNDS[2] and BOUNDS[1] <= cand[1] <= BOUNDS[3]:
+            if all(g.dist(cand, p) >= 28.0 for p in avoid):
+                ray_click = cand
+                break
+    if ray_click is None:
+        ray_click = (origin[0] + ux * (seg_len * 0.52), origin[1] + uy * (seg_len * 0.52))
     d.construct_intersection(c_pt, ray_click, label)
     to_hide = [c_pt]
     if hide_ray:
@@ -205,9 +218,10 @@ def copy_angle_to_ray(
 
 
 def draw_triangle(d: GSPDriver, A: Pt, B: Pt, C: Pt, color: str = "blue", weight: str = "thick") -> None:
-    for u, v in [(A, B), (B, C), (C, A)]:
-        d.construct_segment(u, v)
-        d.style(color=color, pattern="solid", weight=weight)
+    d.construct_segment(A, B)
+    d.style(color=color, pattern="solid", weight=weight)
+    d.construct_segment(B, C)
+    d.construct_segment(C, A)
 
 
 def construct_parallel_at_distance(

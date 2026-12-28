@@ -1,6 +1,6 @@
 # Chapter I, Section A — Basic Constructions & Exercises (§2, pp. 1–2)
 
-## Basic Constructions (§2, pp. 1–2)
+## Basic Constructions (§2, pp. 1–2) — Complete (9/9)
 
 1. **BC-01: Divide a segment into $n$ (= 5) equal parts** ([sketch](../../sketches/ch01/secA_bc01_divide_equal_parts.gsp) · [video](../../videos/ch01_secA_bc01_divide_equal_parts.mp4))
    - Draw an auxiliary ray from $A$, lay off 5 equal consecutive steps $AP_1 = P_1P_2 = \dots = P_4P_5$, connect $P_5B$, and draw parallels through $P_1, \dots, P_4$ to $P_5B$ meeting $AB$ at the 4 division points.
@@ -23,29 +23,29 @@
 
 ---
 
-## Section A Exercises (p. 2)
+## Section A Exercises (p. 2) — Complete (24/24)
 
-1. **Ex. A.1** ($a, b, c$) — Lay off $BC = a$, intersect $(B, c)$ and $(C, b)$ at $A$.
-2. **Ex. A.2** ($a, b, C$) — Lay off $BC = a$, copy $\angle C$ at $C$, lay off $CA = b$.
-3. **Ex. A.3** ($a, B, C$) — Lay off $BC = a$, copy $\angle B$ at $B$ and $\angle C$ at $C$; rays meet at $A$.
-4. **Ex. A.4** ($a, h_a, B$) — Lay off $BC = a$, draw parallel to $BC$ at distance $h_a$, copy $\angle B$ at $B$; ray meets parallel at $A$.
-5. **Ex. A.5** ($a, b, m_a$) — Lay off $BC = a$, find midpoint $M_a$, intersect $(C, b)$ and $(M_a, m_a)$ at $A$.
-6. **Ex. A.6** ($a, B, t_b$) — Lay off $BC = a$, copy $\angle B$ at $B$, bisect $\angle B$ and lay off $BT_b = t_b$; line $CT_b$ meets the other side of $\angle B$ at $A$.
-7. **Ex. A.7** ($A, h_a, t_a$) — Erect altitude $DA = h_a$ on base line $\ell$, intersect $(A, t_a)$ with $\ell$ at $T$, and copy $\angle A/2$ on both sides of $AT$ to meet $\ell$ at $B, C$.
-8. **Ex. A.8** (Right $\triangle$, $a, B$) — Thales circle on hypotenuse $BC = a$, copy $\angle B$ at $B$ to meet circle at $A$.
-9. **Ex. A.9** (Right $\triangle$, $b, C$) — Lay off $AC = b$, erect perpendicular at $A$, copy $\angle C$ at $C$ to meet perpendicular at $B$.
-10. **Ex. A.10** (Right $\triangle$, $a, b$) — Thales circle on hypotenuse $BC = a$ intersected with $(C, b)$ at $A$.
-11. **Ex. A.11** (Right $\triangle$, $b, c$) — Lay off $AC = b$, erect perpendicular at $A$, lay off $AB = c$.
-12. **Ex. A.12** (Parallelogram, $AB, BC, AC$) — Construct $\triangle ABC$ (SSS), complete $D$ via parallels.
-13. **Ex. A.13** (Parallelogram, $AB, AC, B$) — Lay off $AB$, copy $\angle B$ at $B$, intersect ray with $(A, AC)$ at $C$, complete $D$ via parallels.
-14. **Ex. A.14** (Parallelogram, $AB, BD, \angle ABD$) — Lay off $AB$, copy $\angle ABD$ at $B$, lay off diagonal $BD$ to get $D$, complete $C$ via parallels to $AB$ and $AD$.
-15. **Ex. A.15** (Quadrilateral, $A, B, C, AB, AD$) — Lay off $AB$, construct $AD$ at $\angle A$, ray $BX$ at $\angle B$, copy $\angle C$ at auxiliary $C' \in BX$, and draw parallel through $D$ meeting $BX$ at $C$.
-16. **Ex. A.16** (Quadrilateral, $AB, BC, CD, B, C$) — Lay off $BC$, copy $\angle B$ and lay off $BA$, copy $\angle C$ and lay off $CD$.
-17. **Ex. A.17** (Quadrilateral, $A, B, C, AD, CD$) — Lay off $AD$ along ray at $\angle A$ from $AX$, use auxiliary $B' \in AX$ and $C'$ to transfer the direction of $CD$, lay off $DC$, and draw parallel through $C$ to locate $B \in AX$.
-18. **Ex. A.18** (Tangent circle of radius $r$ at $T$ to line / circle) — Lay off $r$ on the normal at $T$ (perpendicular to the line, or line $OT$ for the circle).
-19. **Ex. A.19** (Circle through $A, B$ of radius $r$ / center on $\ell$) — Intersect $(A, r) \cap (B, r)$, or intersect $\operatorname{PerpBisector}(A, B)$ with $\ell$.
-20. **Ex. A.20** (Tangent to $(O, A)$ parallel to direction $d$) — Perpendicular through $O$ to $d$ meets $(O, A)$ at $T_1, T_2$; parallels to $d$ through $T_1, T_2$.
-21. **Ex. A.21** (Divide $AB$ in ratio $p^2:q^2$) — Build right $\triangle XYZ$ with legs $p, q$, drop altitude $ZH$ so $YH:HX = p^2:q^2$, then apply BC-02.
-22. **Ex. A.22** (Right $\triangle$ given hypotenuse $a$ and ratio $p:q$ of leg squares) — Divide hypotenuse $BC = a$ internally in ratio $p:q$ at $D$, erect perpendicular at $D$ to meet Thales circle at $A$.
-23. **Ex. A.23** ($x^2:a^2 = p:q$) — Construct fourth proportional $y = ap/q$ (BC-03), then mean proportional $x = \sqrt{ay}$ (BC-04).
-24. **Ex. A.24** (Equilateral triangle equivalent to $\triangle ABC$) — Draw $60^\circ$ ray $BD$ from $B$ meeting parallel through $A$ to $BC$ at $E$ (so $BE = \frac{2}{\sqrt{3}}h_a$), construct mean proportional $s = \sqrt{BC \cdot BE}$, and erect equilateral $\triangle QST$ of side $s$.
+1. **Ex. A.1** ($a, b, c$) ([sketch](../../sketches/ch01/secA_ex01_triangle_a_b_c.gsp) · [video](../../videos/ch01_secA_ex01_triangle_a_b_c.mp4)) — Lay off $BC = a$, intersect $(B, c)$ and $(C, b)$ at $A$.
+2. **Ex. A.2** ($a, b, C$) ([sketch](../../sketches/ch01/secA_ex02_triangle_a_b_C.gsp) · [video](../../videos/ch01_secA_ex02_triangle_a_b_C.mp4)) — Lay off $BC = a$, copy $\angle C$ at $C$, lay off $CA = b$.
+3. **Ex. A.3** ($a, B, C$) ([sketch](../../sketches/ch01/secA_ex03_triangle_a_B_C.gsp) · [video](../../videos/ch01_secA_ex03_triangle_a_B_C.mp4)) — Lay off $BC = a$, copy $\angle B$ at $B$ and $\angle C$ at $C$; rays meet at $A$.
+4. **Ex. A.4** ($a, h_a, B$) ([sketch](../../sketches/ch01/secA_ex04_triangle_a_ha_B.gsp) · [video](../../videos/ch01_secA_ex04_triangle_a_ha_B.mp4)) — Lay off $BC = a$, draw parallel to $BC$ at distance $h_a$, copy $\angle B$ at $B$; ray meets parallel at $A$.
+5. **Ex. A.5** ($a, b, m_a$) ([sketch](../../sketches/ch01/secA_ex05_triangle_a_b_ma.gsp) · [video](../../videos/ch01_secA_ex05_triangle_a_b_ma.mp4)) — Lay off $BC = a$, find midpoint $M_a$, intersect $(C, b)$ and $(M_a, m_a)$ at $A$.
+6. **Ex. A.6** ($a, B, t_b$) ([sketch](../../sketches/ch01/secA_ex06_triangle_a_B_tb.gsp) · [video](../../videos/ch01_secA_ex06_triangle_a_B_tb.mp4)) — Lay off $BC = a$, copy $\angle B$ at $B$, bisect $\angle B$ and lay off $BT_b = t_b$; line $CT_b$ meets the other side of $\angle B$ at $A$.
+7. **Ex. A.7** ($A, h_a, t_a$) ([sketch](../../sketches/ch01/secA_ex07_triangle_A_ha_ta.gsp) · [video](../../videos/ch01_secA_ex07_triangle_A_ha_ta.mp4)) — Erect altitude $DA = h_a$ on base line $\ell$, intersect $(A, t_a)$ with $\ell$ at $T$, and copy $\angle A/2$ on both sides of $AT$ to meet $\ell$ at $B, C$.
+8. **Ex. A.8** (Right $\triangle$, $a, B$) ([sketch](../../sketches/ch01/secA_ex08_right_tri_a_B.gsp) · [video](../../videos/ch01_secA_ex08_right_tri_a_B.mp4)) — Thales circle on hypotenuse $BC = a$, copy $\angle B$ at $B$ to meet circle at $A$.
+9. **Ex. A.9** (Right $\triangle$, $b, C$) ([sketch](../../sketches/ch01/secA_ex09_right_tri_b_C.gsp) · [video](../../videos/ch01_secA_ex09_right_tri_b_C.mp4)) — Lay off $AC = b$, erect perpendicular at $A$, copy $\angle C$ at $C$ to meet perpendicular at $B$.
+10. **Ex. A.10** (Right $\triangle$, $a, b$) ([sketch](../../sketches/ch01/secA_ex10_right_tri_a_b.gsp) · [video](../../videos/ch01_secA_ex10_right_tri_a_b.mp4)) — Thales circle on hypotenuse $BC = a$ intersected with $(C, b)$ at $A$.
+11. **Ex. A.11** (Right $\triangle$, $b, c$) ([sketch](../../sketches/ch01/secA_ex11_right_tri_b_c.gsp) · [video](../../videos/ch01_secA_ex11_right_tri_b_c.mp4)) — Lay off $AC = b$, erect perpendicular at $A$, lay off $AB = c$.
+12. **Ex. A.12** (Parallelogram, $AB, BC, AC$) ([sketch](../../sketches/ch01/secA_ex12_parallelogram_AB_BC_AC.gsp) · [video](../../videos/ch01_secA_ex12_parallelogram_AB_BC_AC.mp4)) — Construct $\triangle ABC$ (SSS), complete $D$ via parallels.
+13. **Ex. A.13** (Parallelogram, $AB, AC, B$) ([sketch](../../sketches/ch01/secA_ex13_parallelogram_AB_AC_B.gsp) · [video](../../videos/ch01_secA_ex13_parallelogram_AB_AC_B.mp4)) — Lay off $AB$, copy $\angle B$ at $B$, intersect ray with $(A, AC)$ at $C$, complete $D$ via parallels.
+14. **Ex. A.14** (Parallelogram, $AB, BD, \angle ABD$) ([sketch](../../sketches/ch01/secA_ex14_parallelogram_AB_BD_ABD.gsp) · [video](../../videos/ch01_secA_ex14_parallelogram_AB_BD_ABD.mp4)) — Lay off $AB$, copy $\angle ABD$ at $B$, lay off diagonal $BD$ to get $D$, complete $C$ via parallels to $AB$ and $AD$.
+15. **Ex. A.15** (Quadrilateral, $A, B, C, AB, AD$) ([sketch](../../sketches/ch01/secA_ex15_quad_A_B_C_AB_AD.gsp) · [video](../../videos/ch01_secA_ex15_quad_A_B_C_AB_AD.mp4)) — Lay off $AB$, construct $AD$ at $\angle A$, ray $BX$ at $\angle B$, copy $\angle C$ at auxiliary $C' \in BX$, and draw parallel through $D$ meeting $BX$ at $C$.
+16. **Ex. A.16** (Quadrilateral, $AB, BC, CD, B, C$) ([sketch](../../sketches/ch01/secA_ex16_quad_AB_BC_CD_B_C.gsp) · [video](../../videos/ch01_secA_ex16_quad_AB_BC_CD_B_C.mp4)) — Lay off $BC$, copy $\angle B$ and lay off $BA$, copy $\angle C$ and lay off $CD$.
+17. **Ex. A.17** (Quadrilateral, $A, B, C, AD, CD$) ([sketch](../../sketches/ch01/secA_ex17_quad_A_B_C_AD_CD.gsp) · [video](../../videos/ch01_secA_ex17_quad_A_B_C_AD_CD.mp4)) — Lay off $AD$ along ray at $\angle A$ from $AX$, use auxiliary $B' \in AX$ and $C'$ to transfer the direction of $CD$, lay off $DC$, and draw parallel through $C$ to locate $B \in AX$.
+18. **Ex. A.18** (Tangent circle of radius $r$ at $T$ to line / circle) ([sketch](../../sketches/ch01/secA_ex18_tangent_circle_line_and_circle.gsp) · [video](../../videos/ch01_secA_ex18_tangent_circle_line_and_circle.mp4)) — Lay off $r$ on the normal at $T$ (perpendicular to the line, or line $OT$ for the circle).
+19. **Ex. A.19** (Circle through $A, B$ of radius $r$ / center on $\ell$) ([sketch](../../sketches/ch01/secA_ex19_circle_two_points.gsp) · [video](../../videos/ch01_secA_ex19_circle_two_points.mp4)) — Intersect $(A, r) \cap (B, r)$, or intersect $\operatorname{PerpBisector}(A, B)$ with $\ell$.
+20. **Ex. A.20** (Tangent to $(O, A)$ parallel to direction $d$) ([sketch](../../sketches/ch01/secA_ex20_tangent_given_direction.gsp) · [video](../../videos/ch01_secA_ex20_tangent_given_direction.mp4)) — Perpendicular through $O$ to $d$ meets $(O, A)$ at $T_1, T_2$; parallels to $d$ through $T_1, T_2$.
+21. **Ex. A.21** (Divide $AB$ in ratio $p^2:q^2$) ([sketch](../../sketches/ch01/secA_ex21_divide_ratio_p2_q2.gsp) · [video](../../videos/ch01_secA_ex21_divide_ratio_p2_q2.mp4)) — Build right $\triangle XYZ$ with legs $p, q$, drop altitude $ZH$ so $YH:HX = p^2:q^2$, then apply BC-02.
+22. **Ex. A.22** (Right $\triangle$ given hypotenuse $a$ and ratio $p:q$ of leg squares) ([sketch](../../sketches/ch01/secA_ex22_right_tri_hyp_ratio_sq.gsp) · [video](../../videos/ch01_secA_ex22_right_tri_hyp_ratio_sq.mp4)) — Divide hypotenuse $BC = a$ internally in ratio $p:q$ at $D$, erect perpendicular at $D$ to meet Thales circle at $A$.
+23. **Ex. A.23** ($x^2:a^2 = p:q$) ([sketch](../../sketches/ch01/secA_ex23_segment_x2_a2_p_q.gsp) · [video](../../videos/ch01_secA_ex23_segment_x2_a2_p_q.mp4)) — Construct fourth proportional $y = ap/q$ (BC-03), then mean proportional $x = \sqrt{ay}$ (BC-04).
+24. **Ex. A.24** (Equilateral triangle equivalent to $\triangle ABC$) ([sketch](../../sketches/ch01/secA_ex24_equilateral_equiv_triangle.gsp) · [video](../../videos/ch01_secA_ex24_equilateral_equiv_triangle.mp4)) — Draw $60^\circ$ ray $BD$ from $B$ meeting parallel through $A$ to $BC$ at $E$ (so $BE = \frac{2}{\sqrt{3}}h_a$), construct mean proportional $s = \sqrt{BC \cdot BE}$, and erect equilateral $\triangle QST$ of side $s$.

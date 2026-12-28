@@ -191,15 +191,14 @@ class GSPDriver:
     def pause(self, sec: float = 0.2) -> None:
         time.sleep(self._d(sec))
 
-    def begin_problem(self, video_rel_path: str, restart_every: int = 5) -> None:
+    def begin_problem(self, video_rel_path: str, restart_every: int = 7) -> None:
         """Prepare a spotless canvas with CollegeGeometryTools loaded and start MP4 recording."""
         # Self-healing check: verify Toolbox is visible on left (x=20..70 has light gray/white toolbox)
         need_restart = self._problems_since_restart >= restart_every
         if not need_restart:
             frame = self.vnc.get_frame()
-            # Toolbox button area around (44, 148) is bright gray/white (>200); desktop wallpaper is darker/colored
-            patch = frame[130:170, 25:65]
-            if patch.mean() < 180:
+            # Toolbox top white title cap (75:105, 18:65): ~247 when visible vs ~131 wallpaper when hidden
+            if frame[75:105, 18:65].mean() < 200:
                 need_restart = True
         if need_restart:
             self.restart_fresh_gsp("tools/CollegeGeometryTools.gsp")
@@ -260,9 +259,9 @@ class GSPDriver:
     def click_menu(self, menu: str, item_y: int, item_x_offset: int = 80) -> None:
         mx, my = MENUS[menu]
         self.vnc.click(mx, my, move_dur=self._d(0.14))
-        self.pause(0.28)
+        time.sleep(0.25)
         self.vnc.click(mx + item_x_offset, item_y, move_dur=self._d(0.14))
-        self.pause(0.42)
+        time.sleep(0.34)
 
     def file_menu(self, item: str) -> None:
         self.click_menu("file", FILE_ITEMS[item], item_x_offset=80)
@@ -284,41 +283,41 @@ class GSPDriver:
     def set_line_style(self, style: str) -> None:
         mx, my = MENUS["display"]
         self.vnc.click(mx, my, move_dur=self._d(0.12))
-        time.sleep(0.28)
+        time.sleep(0.26)
         self.vnc.move(mx + 80, DISPLAY_ITEMS["line_style"], duration=self._d(0.12))
-        time.sleep(0.20)
+        time.sleep(0.18)
         self.vnc.move(mx + 140, DISPLAY_ITEMS["line_style"], duration=self._d(0.08))
-        time.sleep(0.32)
+        time.sleep(0.30)
         self.vnc.click(980, LINE_STYLE_ITEMS[style], move_dur=self._d(0.12))
-        time.sleep(0.32)
+        time.sleep(0.28)
 
     def set_color(self, color: str) -> None:
         mx, my = MENUS["display"]
         self.vnc.click(mx, my, move_dur=self._d(0.12))
-        time.sleep(0.28)
+        time.sleep(0.26)
         self.vnc.move(mx + 80, DISPLAY_ITEMS["color"], duration=self._d(0.12))
-        time.sleep(0.20)
+        time.sleep(0.18)
         self.vnc.move(mx + 140, DISPLAY_ITEMS["color"], duration=self._d(0.08))
-        time.sleep(0.32)
+        time.sleep(0.30)
         self.vnc.click(1000, COLOR_ITEMS[color], move_dur=self._d(0.12))
-        time.sleep(0.32)
+        time.sleep(0.28)
 
     def hide_selected(self) -> None:
         self.display("hide")
         # GSP plays a ~0.6s fade-out animation on Hide Objects; wait for it to finish
         # so subsequent clicks on free points cannot trigger a spurious drag delta.
-        time.sleep(0.95)
+        time.sleep(0.90)
 
     def show_labels(self) -> None:
         self.display("show_labels")
 
     def rename_selected_label(self, label: str) -> None:
         self.display("label")
-        self.pause(0.25)
+        time.sleep(0.28)
         self.vnc.type_text(label, delay=0.025)
-        self.pause(0.10)
+        time.sleep(0.10)
         self.vnc.key_tap("return")
-        self.pause(0.25)
+        time.sleep(0.26)
 
     def select_all(self) -> None:
         if self.current_tool != "arrow":
@@ -517,6 +516,13 @@ class GSPDriver:
         # Dismiss splash screen cleanly before recording
         self.vnc.click(1000, 700, move_dur=0.1)
         time.sleep(0.5)
+        # Ensure Toolbox is visible (title cap mean ~247 visible vs ~131 hidden)
+        for _ in range(2):
+            frame = self.vnc.get_frame()
+            if frame[75:105, 18:65].mean() >= 200:
+                break
+            self.click_menu("display", 974, item_x_offset=80)
+            time.sleep(0.5)
         self.resize_active_window_to_full()
         self.current_tool = "arrow"
         self.deselect()

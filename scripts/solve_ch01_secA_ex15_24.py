@@ -22,7 +22,7 @@ def build_ex15(d: GSPDriver) -> None:
     ad1, ad2, seg_ad, lad = r.add_given_segment(d, (220, 260), (500, 260))  # AD = 280
     vA, a1, a2 = r.add_given_angle(d, (740, 310), len_ray=125, deg1=0, deg2=-75, label="A0")
     vB, b1, b2 = r.add_given_angle(d, (1120, 310), len_ray=125, deg1=180, deg2=-108, label="B0")
-    vC, c1, c2 = r.add_given_angle(d, (1480, 210), len_ray=125, deg1=72, deg2=172, label="C0")
+    vC, c1, c2 = r.add_given_angle(d, (1480, 260), len_ray=125, deg1=72, deg2=172, label="C0")
 
     A, X = (660, 1020), (1500, 1020)
     d.add_point(A, "A"); d.add_point(X)
@@ -344,7 +344,7 @@ def build_ex22(d: GSPDriver) -> None:
     d.construct_segment(B, C)
 
     # Divide BC internally in ratio p : q at D!
-    U = (660, 620)
+    U = (700, 620)
     d.add_point(U)
     d.construct_ray(B, U); d.style(color="sky", pattern="dashed", weight="thin")
     P = r.lay_off_on_ray(d, B, U, seg_p, lp, hide_ray=False, hide_dir_pt=True, ray_already_exists=True)
@@ -444,7 +444,7 @@ def build_ex23(d: GSPDriver) -> None:
 def build_ex24(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secA_ex24_equilateral_equiv_triangle.mp4")
     # Given triangle ABC (black) — compact so all circles stay 100% inside viewport!
-    B, C, A = (500, 960), (840, 960), (620, 710)  # a = 340, h_a = 250
+    B, C, A = (500, 960), (840, 960), (760, 710)  # a = 340, h_a = 250; A well right of E=(644, 710)!
     d.add_point(A, "A"); d.add_point(B, "B"); d.add_point(C, "C")
     r.draw_triangle(d, A, B, C, color="black", weight="thick")
 
@@ -459,14 +459,14 @@ def build_ex24(d: GSPDriver) -> None:
     cb_pt = g.pick_safe_click_on_circle(cb, avoid, bounds=BOUNDS)
     cc_pt = g.pick_safe_click_on_circle(cc, avoid, bounds=BOUNDS)
     d.construct_intersection(cb_pt, cc_pt)
-    d.select_objects(cb_pt, cc_pt); d.hide_selected()
+    d.select_objects(cb_pt, cc_pt, D_low); d.hide_selected()
 
     d.construct_line(B, D); d.style(color="sky", pattern="dashed", weight="thin")
     d.construct_parallel(A, g.midpoint(B, C)); d.style(color="green", pattern="dashed", weight="thin")
     l_bd = g.Line(B, D)
     par_a = g.parallel_line(A, g.Line(B, C))
     E = g.line_line_intersect(l_bd, par_a)
-    d.construct_intersection(g.midpoint(B, E), g.midpoint(A, E), "E")
+    d.construct_intersection(g.midpoint(B, E), g.pick_safe_click_on_line(par_a, [A, B, C, D, E], bounds=BOUNDS), "E")
     d.construct_segment(B, E); d.style(color="green", pattern="solid", weight="medium")
 
     # Step 2: Mean proportional s = sqrt(BC * BE) = sqrt(a * 2/sqrt(3) h_a)!
@@ -511,7 +511,7 @@ def build_ex24(d: GSPDriver) -> None:
     d.deselect(); d.pause(0.2)
     d.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa/secA_ex24.png")
     # Drag A up and down -> the blue equilateral triangle QST dynamically resizes to match Area(ABC)!
-    d.drag_vertex(A, [(620, 630), (620, 790), (620, 710)], step_dur=0.65)
+    d.drag_vertex(A, [(760, 630), (760, 790), (760, 710)], step_dur=0.65)
     d.finish_problem("sketches/ch01/secA_ex24_equilateral_equiv_triangle.gsp")
 
 
