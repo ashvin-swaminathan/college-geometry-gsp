@@ -29,20 +29,22 @@ def build_s14_12(d: GSPDriver) -> None:
     C = r.lay_off_on_ray(d, A, X, seg_ac, lac, label="C")
     d.construct_segment(A, C); d.style(color="red", pattern="dashed", weight="medium")
 
-    # Above AC: Locus 7 for <ABC meets ray at <BAC -> B
-    _, c_top = r.construct_locus7_circle(d, A, C, v1, a1p, a1q, above=True, seg_ab_exists=True, color="green")
+    # Construct rays AB and AD at A, and build Locus 7 circles from C (400px away -> zero overlap around A!)
     ray_ab = r.copy_angle_to_ray(d, v3, a3p, a3q, A, C, same_orientation=True, ray_dst_exists=True)
     d.style(color="sky", pattern="dashed", weight="thin")
+    ray_ad = r.copy_angle_to_ray(d, v4, a4p, a4q, A, C, same_orientation=False, ray_dst_exists=True)
+    d.style(color="sky", pattern="dashed", weight="thin")
+
+    # Above AC: Locus 7 for <ABC built at C (above=False on C->A puts arc above AC!) meets ray_ab -> B
+    _, c_top = r.construct_locus7_circle(d, C, A, v1, a1p, a1q, above=False, seg_ab_exists=True, color="green")
     b_pts = g.line_circle_intersect(ray_ab, c_top)
     B = b_pts[0] if g.dist(b_pts[0], A) > g.dist(b_pts[1], A) else b_pts[1]
     ux, uy = ray_ab.direction()
     d.construct_intersection(g.pick_safe_click_on_circle(c_top, [A, C, B], bounds=BOUNDS),
                              (A[0] + ux * (g.dist(A, B) + 90.0), A[1] + uy * (g.dist(A, B) + 90.0)), "B")
 
-    # Below AC: Locus 7 for <ADC meets ray at <DAC -> D
-    _, c_bot = r.construct_locus7_circle(d, A, C, v2, a2p, a2q, above=False, seg_ab_exists=True, color="green")
-    ray_ad = r.copy_angle_to_ray(d, v4, a4p, a4q, A, C, same_orientation=False, ray_dst_exists=True)
-    d.style(color="sky", pattern="dashed", weight="thin")
+    # Below AC: Locus 7 for <ADC built at C (above=True on C->A puts arc below AC!) meets ray_ad -> D
+    _, c_bot = r.construct_locus7_circle(d, C, A, v2, a2p, a2q, above=True, seg_ab_exists=True, color="green")
     d_pts = g.line_circle_intersect(ray_ad, c_bot)
     D = d_pts[0] if g.dist(d_pts[0], A) > g.dist(d_pts[1], A) else d_pts[1]
     dx, dy = ray_ad.direction()
@@ -292,7 +294,7 @@ def build_s14_18(d: GSPDriver) -> None:
     P1 = r.lay_off_on_ray(d, P0, (1000, 440), seg_t, lt)
     d.construct_segment(P0, P1); d.style(color="sky", pattern="dashed", weight="thin")
     d.construct_perp(P0, g.midpoint(P0, P1))
-    P2 = r.lay_off_on_ray(d, P0, (700, 260), seg_r, lr, hide_ray=True, hide_dir_pt=True, ray_already_exists=True)
+    P2 = r.lay_off_on_ray(d, P0, (700, 260), seg_r, lr, hide_ray=True, hide_dir_pt=False, ray_already_exists=True)
     d.construct_segment(P1, P2); d.style(color="red", pattern="dashed", weight="medium")
     seg_hyp = g.midpoint(P1, P2)
     ld = math.hypot(lr, lt)
@@ -362,14 +364,9 @@ def build_s14_20(d: GSPDriver) -> None:
 # §14 Ex. 21 (p. 21): Triangle ABC given base BC and angles alpha, beta of median AM_a with AB, AC
 def build_s14_21(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secC_s14_ex21_tri_BC_median_angles.mp4")
-    # Adjacent given angles alpha = 32 deg, beta = 26 deg -> sum A = 58 deg!
-    vA = (260, 320)
-    p0 = (400, 320)
-    p1 = (260 + 140 * math.cos(math.radians(-32)), 320 + 140 * math.sin(math.radians(-32)))
-    p2 = (260 + 140 * math.cos(math.radians(-58)), 320 + 140 * math.sin(math.radians(-58)))
-    d.add_point(vA, "A0"); d.add_point(p0); d.add_point(p1); d.add_point(p2)
-    for pt in [p0, p1, p2]:
-        d.construct_segment(vA, pt); d.style(color="red", pattern="solid", weight="medium")
+    # Two clean separate given angles: sum A = alpha + beta = 58 deg, and beta = 26 deg!
+    vA, p0, p2 = r.add_given_angle(d, (260, 320), len_ray=135, deg1=0, deg2=-58, label="A0")
+    vB, b0, b1 = r.add_given_angle(d, (560, 320), len_ray=135, deg1=0, deg2=-26, label="b0")
 
     B, C = (760, 920), (1140, 920)
     d.add_point(B, "B"); d.add_point(C, "C")
@@ -377,12 +374,11 @@ def build_s14_21(d: GSPDriver) -> None:
     Ma = g.midpoint(B, C)
     d.construct_midpoint(Ma, "Ma")
 
-    # Locus 7 circle on BC for angle A = alpha + beta = <p0-vA-p2
+    # On lower side of BC: ray BK at angle beta below BC, then Locus 7 circle on BC for angle A!
+    ray_bk = r.copy_angle_to_ray(d, vB, b0, b1, B, C, same_orientation=False, ray_dst_exists=True)
+    d.style(color="sky", pattern="dashed", weight="thin")
     _, c_loc7 = r.construct_locus7_circle(d, B, C, vA, p0, p2, above=True, seg_ab_exists=True, color="green")
 
-    # On lower side of BC: ray BK at angle beta (<p1-vA-p2) below BC meets lower arc of c_loc7 at K!
-    ray_bk = r.copy_angle_to_ray(d, vA, p1, p2, B, C, same_orientation=False, ray_dst_exists=True)
-    d.style(color="sky", pattern="dashed", weight="thin")
     k_pts = g.line_circle_intersect(ray_bk, c_loc7)
     K = k_pts[0] if g.dist(k_pts[0], B) > g.dist(k_pts[1], B) else k_pts[1]
     ux, uy = ray_bk.direction()
@@ -402,8 +398,8 @@ def build_s14_21(d: GSPDriver) -> None:
     d.construct_segment(A, Ma); d.style(color="red", pattern="dashed", weight="medium")
     d.deselect(); d.pause(0.2)
     d.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa/secC_s14_ex21.png")
-    d.drag_vertex(p1, [(260 + 140 * math.cos(math.radians(-22)), 320 + 140 * math.sin(math.radians(-22))),
-                       (260 + 140 * math.cos(math.radians(-40)), 320 + 140 * math.sin(math.radians(-40))), p1], step_dur=0.55)
+    d.drag_vertex(b1, [(560 + 135 * math.cos(math.radians(-18)), 320 + 135 * math.sin(math.radians(-18))),
+                       (560 + 135 * math.cos(math.radians(-34)), 320 + 135 * math.sin(math.radians(-34))), b1], step_dur=0.55)
     d.finish_problem("sketches/ch01/secC_s14_ex21_tri_BC_median_angles.gsp")
 
 

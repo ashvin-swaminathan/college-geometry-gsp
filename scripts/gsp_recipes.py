@@ -77,6 +77,14 @@ def lay_off_on_ray(
     ux, uy = l.direction()
     end_pt = (origin[0] + ux * seg_len, origin[1] + uy * seg_len)
     if not ray_already_exists:
+        # Auto-add dir_pt if caller passed a raw coordinate tuple that wasn't placed on canvas yet!
+        if hasattr(d.vnc, "get_frame"):
+            frame = d.vnc.get_frame()
+            ix, iy = int(round(dir_pt[0])), int(round(dir_pt[1]))
+            box = frame[max(0, iy - 7) : iy + 8, max(0, ix - 7) : ix + 8]
+            has_red_dot = box.size > 0 and ((box[:, :, 0] > 150) & (box[:, :, 1] < 95) & (box[:, :, 2] < 95)).sum() >= 4
+            if not has_red_dot:
+                d.add_point(dir_pt)
         d.construct_ray(origin, dir_pt)
     d.construct_circle_by_radius(origin, seg_click_pt)
     c = g.Circle(origin, seg_len)
@@ -384,16 +392,25 @@ def construct_apollonian_circle(
     if ab_pt1 is None:
         ab_pt1 = g.pick_safe_click_on_line(l_ab, avoid2, bounds=BOUNDS)
 
+    def _safe_line_click_avoid_cq(line: g.Line) -> Pt:
+        x0, y0, x1, y1 = BOUNDS
+        for t in [0.5, 0.35, 0.65, 0.25, 0.75, 1.3, -0.3, 1.6, -0.6, 0.15, 0.85, 2.0, -1.0]:
+            cand = line.point_at(t)
+            if x0 <= cand[0] <= x1 and y0 <= cand[1] <= y1:
+                if all(g.dist(cand, p) >= 35.0 for p in avoid2) and abs(g.dist(cand, B) - q_len) >= 28.0:
+                    return cand
+        return g.pick_safe_click_on_line(line, avoid2, bounds=BOUNDS)
+
     # Internal point C = (P_pt Q_minus) n (AB)
     d.construct_line(P_pt, Q_minus)
     l_int = g.Line(P_pt, Q_minus)
-    lint_pt = g.pick_safe_click_on_line(l_int, avoid2, bounds=BOUNDS)
+    lint_pt = _safe_line_click_avoid_cq(l_int)
     d.construct_intersection(lint_pt, ab_pt1)
 
     # External point D = (P_pt Q_plus) n (AB)
     d.construct_line(P_pt, Q_plus)
     l_ext = g.Line(P_pt, Q_plus)
-    lext_pt = g.pick_safe_click_on_line(l_ext, avoid2, bounds=BOUNDS)
+    lext_pt = _safe_line_click_avoid_cq(l_ext)
     d.construct_intersection(lext_pt, ab_pt1)
 
     # Circle on diameter CD (select CD strictly away from A, B, O, C, D!)
