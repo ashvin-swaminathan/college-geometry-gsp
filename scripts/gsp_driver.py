@@ -128,17 +128,17 @@ COLOR_ITEMS = {
 }
 
 TRANSFORM_ITEMS = {
-    "mark_center": 92,
-    "mark_mirror": 140,
-    "mark_angle": 188,
-    "mark_ratio": 236,
-    "mark_vector": 284,
-    "mark_distance": 332,
-    "translate": 402,
-    "rotate": 450,
-    "dilate": 498,
-    "reflect": 546,
-    "iterate": 616,
+    "mark_center": 96,
+    "mark_mirror": 144,
+    "mark_angle": 193,
+    "mark_ratio": 240,
+    "mark_vector": 288,
+    "mark_distance": 336,
+    "translate": 406,
+    "rotate": 454,
+    "dilate": 502,
+    "reflect": 550,
+    "iterate": 622,
 }
 
 CUSTOM_TOOL_Y = {
@@ -206,6 +206,12 @@ class GSPDriver:
         else:
             self.clear_including_hidden()
             self.pause(0.25)
+            # Verify canvas is spotless white; if anything survived, do a clean restart!
+            frame = self.vnc.get_frame()
+            non_white = (frame[150:1400, 160:1940] < 245).any(axis=2).mean()
+            if non_white > 0.002:
+                self.restart_fresh_gsp("tools/CollegeGeometryTools.gsp")
+                self._problems_since_restart = 0
         self._problems_since_restart += 1
         self.vnc.start_recording(HOST_PROJECT_ROOT / video_rel_path, fps=18, scale_to=(1200, 900), crf=23)
         self.pause(0.25)
@@ -250,10 +256,20 @@ class GSPDriver:
         self.current_tool = tool
         self.pause(0.10)
 
+    def _pick_blank_deselect_pt(self) -> Pt:
+        """Pick a guaranteed pure-white canvas point so deselect() NEVER clicks a line or circle."""
+        frame = self.vnc.get_frame()
+        for cx, cy in [DESELECT_PT, (1960, 1450), (180, 130), (1960, 130), (1024, 1450), (180, 780), (1960, 780)]:
+            patch = frame[cy - 10 : cy + 11, cx - 10 : cx + 11]
+            if patch.size > 0 and patch.min() >= 245:
+                return (cx, cy)
+        return DESELECT_PT
+
     def deselect(self) -> None:
         if self.current_tool != "arrow":
             self.select_tool("arrow")
-        self.vnc.click(*DESELECT_PT, move_dur=self._d(0.10))
+        pt = self._pick_blank_deselect_pt()
+        self.vnc.click(*pt, move_dur=self._d(0.10))
         self.pause(0.08)
 
     def click_menu(self, menu: str, item_y: int, item_x_offset: int = 80) -> None:
@@ -332,7 +348,9 @@ class GSPDriver:
         """Unhide any hidden construction objects, then clear the entire canvas."""
         self.deselect()
         self.display("show_all_hidden")
-        self.pause(0.15)
+        # Always click DESELECT_PT to dismiss Display menu in case Show All Hidden was disabled!
+        self.deselect()
+        self.pause(0.12)
         self.select_all()
         self.edit_menu("clear")
         self.deselect()

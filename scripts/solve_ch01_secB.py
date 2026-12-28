@@ -365,22 +365,22 @@ def build_b12(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secB_ex12_tangent_between_parallels.mp4")
     d1, d2, seg_d, ld = r.add_given_segment(d, (220, 200), (660, 200))  # d = 440
 
-    L1a, L1b = (320, 560), (1720, 560)
-    L2a = (320, 940)
-    O, Rpt = (1060, 750), (1200, 750)  # R = 140 cleanly between y=560 and y=940
+    L1a, L1b = (320, 580), (1760, 580)
+    L2a = (320, 960)
+    O, Rpt = (1220, 770), (1360, 770)  # R = 140 cleanly between y=580 and y=960
     d.add_point(L1a); d.add_point(L1b); d.add_point(L2a)
     d.add_point(O, "O"); d.add_point(Rpt)
     d.construct_line(L1a, L1b); d.style(color="black", pattern="solid", weight="thick")
-    d.construct_parallel(L2a, (700, 560)); d.style(color="black", pattern="solid", weight="thick")
+    d.construct_parallel(L2a, (820, 580)); d.style(color="black", pattern="solid", weight="thick")
     c_o = g.Circle(O, 140.0)
     d.construct_circle(O, Rpt); d.style(color="blue", pattern="solid", weight="thick")
 
     # Find direction: A on l1 -> circle (A, d) meets l2 at B -> direction AB!
-    A = (480, 560)
+    A = (620, 580)
     d.add_point(A, "A")
     d.construct_circle_by_radius(A, seg_d); d.style(color="sky", pattern="dashed", weight="thin")
     ca = g.Circle(A, ld)
-    l2 = g.Line(L2a, (1720, 940))
+    l2 = g.Line(L2a, (1760, 960))
     b_pts = g.line_circle_intersect(l2, ca)
     B = b_pts[0] if b_pts[0][0] > b_pts[1][0] else b_pts[1]
     B_left = b_pts[1] if B == b_pts[0] else b_pts[0]
