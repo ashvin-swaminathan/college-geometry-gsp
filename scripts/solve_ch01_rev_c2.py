@@ -50,7 +50,7 @@ def build_r14(d: GSPDriver) -> None:
     d1, d2, seg_d, ld = r.add_given_segment(d, (300, 325), (430, 325))  # d = 130 -> ha - d = 70, c = 130*200/70 = 371.4
 
     # Construct ha - d on segment h1-h2!
-    K = r.lay_off_on_ray(d, h1, h2, seg_d, ld, hide_ray=True, hide_dir_pt=False, ray_already_exists=False)
+    K = r.lay_off_on_ray(d, h1, h2, seg_d, ld, hide_ray=False, hide_dir_pt=False, ray_already_exists=True)
     d.construct_segment(K, h2); seg_diff = g.midpoint(K, h2); ldiff = lh - ld
 
     # Fourth proportional c = d * ha / (ha - d)
@@ -295,18 +295,22 @@ def build_r19(d: GSPDriver) -> None:
     d.construct_midpoint(mbq0); d.construct_segment(B, mbq0)
     hab, hac, haq0, hbq0 = g.dist(A, mab), g.dist(A, mac), g.dist(A, maq0), g.dist(B, mbq0)
 
-    # Quarter-sums (bisect again) or center S0 safely at (580, 560) where r~240 stays 100% inside viewport!
-    S0, Sx = (480, 540), (1200, 540)
+    # Separate lines for sum1 and sum2 so S2 and S3 never crowd each other!
+    S0, Sx = (480, 480), (1200, 480)
     d.add_point(S0); d.add_point(Sx)
     S1 = r.lay_off_on_ray(d, S0, Sx, g.midpoint(A, mab), hab, hide_ray=True, hide_dir_pt=False)
-    S2 = r.lay_off_on_ray(d, S1, Sx, g.midpoint(A, mac), hac, hide_ray=True, hide_dir_pt=False, ray_already_exists=False)
-    S3 = r.lay_off_on_ray(d, S1, Sx, g.midpoint(A, maq0), haq0, hide_ray=True, hide_dir_pt=True, ray_already_exists=False)
+    S2 = r.lay_off_on_ray(d, S1, Sx, g.midpoint(A, mac), hac, hide_ray=True, hide_dir_pt=True, ray_already_exists=False)
     d.construct_segment(S0, S2); seg_sum1 = g.midpoint(S0, S2); lsum1 = hab + hac
-    d.construct_segment(S0, S3); seg_sum2 = g.midpoint(S0, S3); lsum2 = hab + haq0
 
-    # Fourth proportionals u = (p/q)*lsum1 and v = (p/q)*lsum2 at safe x=700!
-    O1, Xu, lu = _fourth_prop(d, (700, 680), seg_q, lq, seg_p, lp, seg_sum1, lsum1)
-    O2, Xv, lv = _fourth_prop(d, (700, 820), seg_q, lq, seg_p, lp, seg_sum2, lsum2)
+    T0, Tx = (480, 555), (1200, 555)
+    d.add_point(T0); d.add_point(Tx)
+    T1 = r.lay_off_on_ray(d, T0, Tx, g.midpoint(A, mab), hab, hide_ray=True, hide_dir_pt=False)
+    T2 = r.lay_off_on_ray(d, T1, Tx, g.midpoint(A, maq0), haq0, hide_ray=True, hide_dir_pt=True, ray_already_exists=False)
+    d.construct_segment(T0, T2); seg_sum2 = g.midpoint(T0, T2); lsum2 = hab + haq0
+
+    # Fourth proportionals u = (p/q)*lsum1 and v = (p/q)*lsum2 at safe x=680!
+    O1, Xu, lu = _fourth_prop(d, (680, 680), seg_q, lq, seg_p, lp, seg_sum1, lsum1)
+    O2, Xv, lv = _fourth_prop(d, (680, 840), seg_q, lq, seg_p, lp, seg_sum2, lsum2)
 
     Z = (660, 620)
     d.add_point(Z)
@@ -398,8 +402,8 @@ def build_r21(d: GSPDriver) -> None:
     # AB = 520 (AB/2 = 260), AC = hypot(160, 420) = 449.4!
     # Pick P = (960, 940): parallel through P to AC meets AB at U = (960 - 160*(280/420), 660) = (853.3, 660) -> AU = 33.3, UP = 299.6!
     # Then d = 260 * 449.4 / 299.6 = 390.0! t = sqrt(390 * 33.3) = 114.0! x = (390 + sqrt(390^2 - 4*114^2))/2 = 353.3 <= 520!!
-    A, B, C = (820, 660), (1340, 660), (980, 1080)
-    P = (960, 940)
+    A, B, C = (1180, 660), (1700, 660), (1340, 1080)
+    P = (1320, 940)
     d.add_point(A, "A"); d.add_point(B, "B"); d.add_point(C, "C"); d.add_point(P, "P")
     r.draw_triangle(d, A, B, C, color="black", weight="thick")
 
@@ -413,8 +417,8 @@ def build_r21(d: GSPDriver) -> None:
     d.construct_segment(A, U); d.construct_segment(U, P)
     lau, lup = g.dist(A, U), g.dist(U, P)
 
-    # Fourth proportional d = (AB/2 * AC) / UP at safe center O0 = (620, 620)!
-    O0, Xd, ld = _fourth_prop(d, (620, 620), g.midpoint(U, P), lup, g.midpoint(A, Mc), lab2, g.midpoint(A, C), lac)
+    # Fourth proportional d = (AB/2 * AC) / UP at safe left center O0 = (600, 600), well left of A=(1180, 660)!
+    O0, Xd, ld = _fourth_prop(d, (600, 600), g.midpoint(U, P), lup, g.midpoint(A, Mc), lab2, g.midpoint(A, C), lac)
     seg_d = g.midpoint(O0, Xd)
 
     # Lay off AD = d along ray A->B (Wait: AU is ALREADY on A->B! So semicircle on diameter A-D
@@ -464,7 +468,7 @@ def build_r21(d: GSPDriver) -> None:
 
     d.deselect(); d.pause(0.2)
     d.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa/ch01_rev_ex21.png")
-    d.drag_vertex(P, [(985, 920), (935, 960), (960, 940)], step_dur=0.55)
+    d.drag_vertex(P, [(1345, 920), (1295, 960), (1320, 940)], step_dur=0.55)
     d.finish_problem("sketches/ch01/rev_ex21_line_through_P_bisect_area.gsp")
 
 
@@ -590,10 +594,9 @@ def build_r24(d: GSPDriver) -> None:
     l_trans = g.parallel_line(Hbp, l_base)
 
     # Rotate line l around A by angle theta (counterclockwise in screen coords, i.e. -52 deg):
-    # Foot H_a of A on l -> copy angle theta onto A->H_a -> ray meets circle (A, H_a) at H_rot -> perp at H_rot is l_rot!
+    # Vertical line through A ALREADY exists from construct_parallel(A, g.midpoint(B, Hb)) above!
     Ha = (A[0], L1[1])
-    d.construct_perp(A, (1400, L1[1]))
-    d.construct_intersection(g.midpoint(A, Ha), (1400, L1[1]))
+    d.construct_intersection((A[0], L1[1] - 45.0), (1400, L1[1]))
     ray_rot = r.copy_angle_to_ray(d, vT, tp1, tp2, A, Ha, same_orientation=True, ray_dst_exists=True)
     d.construct_circle(A, Ha); c_ha = g.Circle(A, g.dist(A, Ha))
     ux, uy = ray_rot.direction()

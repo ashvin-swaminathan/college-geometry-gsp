@@ -391,17 +391,17 @@ def build_r08(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_rev_ex08_tri_BC_B_circumdiam_trace.mp4")
     vB, bp1, bp2 = r.add_given_angle(d, (280, 340), len_ray=110, deg1=0, deg2=-52, label="B0")
 
-    # Construct 180 - 2B at V0 = (700, 340): double B on straight line -> remaining angle is 180 - 2B = 76 deg!
-    V0 = (700, 340); Vr, Vl = (810, 340), (590, 340)
+    # Construct 180 - 2B at V0 = (700, 420) (below y=340 so line Vl-Vr never touches B0!)
+    V0 = (700, 420); Vr, Vl = (810, 420), (590, 420)
     d.add_point(V0); d.add_point(Vr); d.add_point(Vl)
-    d.construct_segment(Vl, Vr); d.style(color="sky", pattern="dashed", weight="thin")
+    d.construct_line(Vl, Vr); d.style(color="sky", pattern="dashed", weight="thin")
     r1 = r.copy_angle_to_ray(d, vB, bp1, bp2, V0, Vr, same_orientation=True, ray_dst_exists=True)
     u1x, u1y = r1.direction(); U1 = (V0[0] + u1x * 110.0, V0[1] + u1y * 110.0)
     r2 = r.copy_angle_to_ray(d, vB, bp1, bp2, V0, U1, same_orientation=True, ray_dst_exists=True)
     u2x, u2y = r2.direction(); U2 = (V0[0] + u2x * 110.0, V0[1] + u2y * 110.0)
     d.construct_circle(V0, Vr); c_v = g.Circle(V0, 110.0)
-    cv_pt = g.pick_safe_click_on_circle(c_v, [V0, Vr, Vl, U2], bounds=BOUNDS)
-    d.construct_intersection(cv_pt, (V0[0] + u2x * 150.0, V0[1] + u2y * 150.0))
+    cv_pt = g.pick_safe_click_on_circle(c_v, [V0, Vr, Vl, U1, U2], bounds=BOUNDS)
+    d.construct_intersection(cv_pt, (V0[0] + u2x * 55.0, V0[1] + u2y * 55.0))
     d.select_objects(cv_pt); d.hide_selected()
     d.construct_segment(V0, U2); d.style(color="green", pattern="dashed", weight="thin")
     # Angle (Vl - V0 - U2) = 180 - 2B = 76 deg!
@@ -567,7 +567,7 @@ def build_r11(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_rev_ex11_inscribed_equilateral_area.mp4")
     s1, s2, seg_s, ls = r.add_given_segment(d, (220, 200), (580, 200))  # s = 360
 
-    B, C, A = (700, 1020), (1340, 1020), (960, 520)
+    B, C, A = (700, 1020), (1340, 1020), (880, 520)  # angle B=70.2 -> +60 rot hits AC well above C!
     d.add_point(A, "A"); d.add_point(B, "B"); d.add_point(C, "C")
     r.draw_triangle(d, A, B, C, color="black", weight="thick")
 
@@ -617,6 +617,7 @@ def build_r11(d: GSPDriver) -> None:
                              g.lerp(A, C, 0.65), "Q2")
 
     # Translate vector P2 -> Q2 to start at B: parallelogram P2 Q2 Q2' B -> Q2' = B + (Q2 - P2)!
+    d.construct_segment(P2, Q2); d.style(color="sky", pattern="dashed", weight="thin")
     d.construct_parallel(B, g.midpoint(P2, Q2))
     d.construct_parallel(Q2, g.lerp(B, C, 0.85))
     par_b = g.parallel_line(B, g.Line(P2, Q2))
