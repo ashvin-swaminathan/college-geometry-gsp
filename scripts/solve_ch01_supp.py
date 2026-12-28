@@ -524,20 +524,16 @@ def build_supp15(d: GSPDriver) -> None:
     # Even cleaner: circle (center, r=360) stays 100% inside bounds if y=600, x=600! Let a=220, b=210, c=190 -> perim=620,
     # p=520! Wait: radius 520 still fits if center=(760, 760): x:[240..1280], y:[240..1280]!!
     # Check! Center=(760, 760), r=520 -> x in [240, 1280], y in [240, 1280] — 100% INSIDE [145..1955, 135..1445]!!
-    p1, p2, seg_p, lp = r.add_given_segment(d, (220, 200), (740, 200))  # p = 520
+    p1, p2, seg_p, lp = r.add_given_segment(d, (220, 200), (800, 200))  # p = 580
 
-    B, C, A = (1180, 1080), (1440, 1080), (1280, 820)  # a=260, c=278.6, b=305.3 -> b+c=583.9, perim=843.9, b+c-a=323.9
-    # Wait: make triangle slightly smaller so a+b+c ~ 640 and p = 520 fits!
-    B, C, A = (1220, 1080), (1440, 1080), (1310, 890)  # a=220, c=210.2, b=230.2 -> b+c=440.4, perim=660.4, b+c-a=220.4!
+    # Triangle with a=220, b=263.5, c=255.4 -> perim=738.9, b+c-a=298.9, lv=158.9 -> AB'/AB = 0.53!
+    B, C, A = (1180, 1120), (1400, 1120), (1280, 885)
     d.add_point(A, "A"); d.add_point(B, "B"); d.add_point(C, "C")
     r.draw_triangle(d, A, B, C, color="black", weight="thick")
     la, lb, lc = g.dist(B, C), g.dist(C, A), g.dist(A, B)
 
-    # On horizontal line y=760 from Q0=(760, 760): lay off b, then c, then a -> Q3 has Q0 Q3 = a+b+c = 660.4!
-    # Wait: Q0=(760,760), Q1=(760+230,760), Q2=(760+440,760), Q3=(760+660,760)=(1420,760)!
-    # Subtract a from Q2 back toward Q0 -> W has Q0 W = b + c - a = 220.4!
-    # Subtract p from Q0 toward Q3 -> Qp has Qp Q3 = (a+b+c) - p = 140.4!
-    Q0, Xr = (760, 720), (1680, 720)
+    # On horizontal line y=800 from Q0=(760, 800): Circle(Q0, 580) has y:[220..1380] (all 6 aux pts >= 35px apart!)
+    Q0, Xr = (760, 800), (1760, 800)
     d.add_point(Q0); d.add_point(Xr)
     Q1 = r.lay_off_on_ray(d, Q0, Xr, g.midpoint(C, A), lb, hide_ray=True, hide_dir_pt=False)
     Q2 = r.lay_off_on_ray(d, Q1, Xr, g.midpoint(A, B), lc, hide_ray=True, hide_dir_pt=False, ray_already_exists=False)
@@ -548,7 +544,7 @@ def build_supp15(d: GSPDriver) -> None:
     d.construct_segment(Qp, Q3); seg_v = g.midpoint(Qp, Q3); lv = la + lb + lc - lp
 
     # Fourth proportional directly on ray A->B: aux ray from A, lay off AU = lu and AV = lv, join UB, parallel from V!
-    Z = (1020, 890)
+    Z = (940, 885)
     d.add_point(Z)
     d.construct_ray(A, Z); d.style(color="sky", pattern="dashed", weight="thin")
     U = r.lay_off_on_ray(d, A, Z, seg_u, lu, hide_ray=False, hide_dir_pt=False, ray_already_exists=True)
@@ -569,7 +565,7 @@ def build_supp15(d: GSPDriver) -> None:
 
     d.deselect(); d.pause(0.2)
     d.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa/ch01_supp_ex15.png")
-    d.drag_vertex(p2, [(790, 200), (690, 200), (740, 200)], step_dur=0.55)
+    d.drag_vertex(p2, [(840, 200), (750, 200), (800, 200)], step_dur=0.55)
     d.finish_problem("sketches/ch01/supp_ex15_trapezoid_perimeter.gsp")
 
 

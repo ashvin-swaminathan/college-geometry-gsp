@@ -78,7 +78,7 @@ def _build_right_tri_leg_ang(
     d.construct_ray(G, X); d.style(color="sky", pattern="dashed", weight="thin")
     d.construct_perp(G, (G[0] + 220.0, G[1])); d.style(color="sky", pattern="dashed", weight="thin")
     B = r.lay_off_on_ray(d, G, (G[0], G[1] - 200.0), seg_leg, len_leg, label=label_base,
-                         hide_ray=False, hide_dir_pt=True, ray_already_exists=True)
+                         hide_ray=False, hide_dir_pt=False, ray_already_exists=True)
     # Parallel to GX through B -> horizontal ray to the right from B; copy angle A BELOW it -> ray BH!
     d.construct_parallel(B, (G[0] + 220.0, G[1])); d.style(color="sky", pattern="dashed", weight="thin")
     b_right = (B[0] + 220.0, B[1])
@@ -101,7 +101,7 @@ def build_s21_01(d: GSPDriver) -> None:
     # Construct A = 180 - B - C at V0 = (1440, 410)
     V0 = (1440, 410); Vr, Vl = (1545, 410), (1335, 410)
     d.add_point(V0); d.add_point(Vr); d.add_point(Vl)
-    d.construct_segment(Vl, Vr); d.style(color="sky", pattern="dashed", weight="thin")
+    d.construct_line(Vl, Vr); d.style(color="sky", pattern="dashed", weight="thin")
     r1 = r.copy_angle_to_ray(d, vB, bp1, bp2, V0, Vr, same_orientation=True, ray_dst_exists=True)
     u1x, u1y = r1.direction(); U1 = (V0[0] + u1x * 105.0, V0[1] + u1y * 105.0)
     r2 = r.copy_angle_to_ray(d, vC, cp1, cp2, V0, U1, same_orientation=True, ray_dst_exists=True)
@@ -134,8 +134,8 @@ def build_s21_01(d: GSPDriver) -> None:
     d.invoke_tool("Perp Bisector", C, H)
     pb = g.perp_bisector(C, H)
     A = g.line_line_intersect(pb, g.Line(B, H))
-    d.construct_intersection(g.pick_safe_click_on_line(pb, [B, G, H, C, A], bounds=BOUNDS),
-                             g.lerp(B, A, 0.45), "A")
+    pb_pt = g.lerp(A, g.midpoint(C, H), -0.8) if abs(g.lerp(A, g.midpoint(C, H), -0.8)[0] - G[0]) >= 35.0 else g.lerp(A, g.midpoint(C, H), 1.6)
+    d.construct_intersection(pb_pt, g.lerp(A, H, 0.52), "A")
 
     r.draw_triangle(d, A, B, C, color="blue", weight="thick")
     d.deselect(); d.pause(0.2)
@@ -270,8 +270,8 @@ def build_s21_05(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secD_s21_ex05_tri_hsum_sum_diffBC.mp4")
     h1, h2, seg_h, lh = r.add_given_segment(d, (220, 200), (500, 200))  # hb+hc = 280
     s1, s2, seg_s, ls = r.add_given_segment(d, (220, 265), (620, 265))  # b+c = 400
-    vD, dp1, dp2 = r.add_given_angle(d, (940, 320), len_ray=105, deg1=0, deg2=-28, label="d0")
-    v90, u90, m90 = _make_90_minus_half(d, vD, dp1, dp2)  # 76 deg
+    vD, dp1, dp2 = r.add_given_angle(d, (940, 320), len_ray=125, deg1=0, deg2=-36, label="d0")
+    v90, u90, m90 = _make_90_minus_half(d, vD, dp1, dp2)  # 72 deg
 
     B, X = (740, 960), (1540, 960)
     d.add_point(B, "B"); d.add_point(X)
@@ -354,7 +354,7 @@ def build_s22_01(d: GSPDriver) -> None:
     # Construct A = 180 - B - C = 58 deg at V0 = (1440, 410)
     V0 = (1440, 410); Vr, Vl = (1545, 410), (1335, 410)
     d.add_point(V0); d.add_point(Vr); d.add_point(Vl)
-    d.construct_segment(Vl, Vr); d.style(color="sky", pattern="dashed", weight="thin")
+    d.construct_line(Vl, Vr); d.style(color="sky", pattern="dashed", weight="thin")
     r1 = r.copy_angle_to_ray(d, vB, bp1, bp2, V0, Vr, same_orientation=True, ray_dst_exists=True)
     u1x, u1y = r1.direction(); U1 = (V0[0] + u1x * 105.0, V0[1] + u1y * 105.0)
     r2 = r.copy_angle_to_ray(d, vC, cp1, cp2, V0, U1, same_orientation=True, ray_dst_exists=True)
@@ -387,8 +387,8 @@ def build_s22_01(d: GSPDriver) -> None:
     d.invoke_tool("Perp Bisector", B, H)
     pb = g.perp_bisector(B, H)
     A = g.line_line_intersect(pb, g.Line(C, H))
-    d.construct_intersection(g.pick_safe_click_on_line(pb, [C, G, H, B, A], bounds=BOUNDS),
-                             (A[0] + chx * 90.0, A[1] + chy * 90.0), "A")
+    pb_pt = g.lerp(g.midpoint(B, H), A, 0.55)
+    d.construct_intersection(pb_pt, (A[0] + chx * 90.0, A[1] + chy * 90.0), "A")
 
     r.draw_triangle(d, A, B, C, color="blue", weight="thick")
     d.deselect(); d.pause(0.2)
@@ -445,10 +445,10 @@ def build_s22_02(d: GSPDriver) -> None:
 # §22 Ex. 3: Triangle ABC given hc-hb, b-c, B-C
 def build_s22_03(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secD_s22_ex03_tri_hdiff_diff_diffBC.mp4")
-    h1, h2, seg_h, lh = r.add_given_segment(d, (220, 200), (320, 200))  # hc-hb = 100
-    d1, d2, seg_d, ld = r.add_given_segment(d, (220, 265), (350, 265))  # b-c = 130
-    vD, dp1, dp2 = r.add_given_angle(d, (920, 310), len_ray=110, deg1=0, deg2=-32, label="d0")
-    MD = _bisect_given_angle(d, vD, dp1, dp2)  # (B-C)/2 = 16 deg
+    h1, h2, seg_h, lh = r.add_given_segment(d, (220, 200), (340, 200))  # hc-hb = 120
+    d1, d2, seg_d, ld = r.add_given_segment(d, (220, 265), (395, 265))  # b-c = 175 (well clear of len_ray=115!)
+    vD, dp1, dp2 = r.add_given_angle(d, (920, 310), len_ray=115, deg1=0, deg2=-48, label="d0")
+    MD = _bisect_given_angle(d, vD, dp1, dp2)  # (B-C)/2 = 24 deg
 
     C, X = (740, 1000), (1560, 1000)
     d.add_point(C, "C"); d.add_point(X)
@@ -488,15 +488,15 @@ def build_s22_03(d: GSPDriver) -> None:
     r.draw_triangle(d, A, B, C, color="blue", weight="thick")
     d.deselect(); d.pause(0.2)
     d.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa/secD_s22_ex03.png")
-    d.drag_vertex(h2, [(338, 200), (295, 200), (320, 200)], step_dur=0.55)
+    d.drag_vertex(h2, [(360, 200), (315, 200), (340, 200)], step_dur=0.55)
     d.finish_problem("sketches/ch01/secD_s22_ex03_tri_hdiff_diff_diffBC.gsp")
 
 
 # §22 Ex. 4: Triangle ABC given hc-hb, A, b+c (right tri CGH gives CH=b-c -> lay off CK=b+c -> A=mid(H,K)!)
 def build_s22_04(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secD_s22_ex04_tri_hdiff_A_sum.mp4")
-    h1, h2, seg_h, lh = r.add_given_segment(d, (220, 200), (320, 200))  # hc-hb = 100
-    s1, s2, seg_s, ls = r.add_given_segment(d, (220, 265), (620, 265))  # b+c = 400
+    h1, h2, seg_h, lh = r.add_given_segment(d, (220, 200), (370, 200))  # hc-hb = 150 (well clear of len_ray=105!)
+    s1, s2, seg_s, ls = r.add_given_segment(d, (220, 265), (660, 265))  # b+c = 440
     vA, ap1, ap2 = r.add_given_angle(d, (920, 310), len_ray=105, deg1=0, deg2=-52, label="A0")
 
     G = (760, 860)
