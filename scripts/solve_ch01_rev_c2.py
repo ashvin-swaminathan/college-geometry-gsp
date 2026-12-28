@@ -23,12 +23,13 @@ def _fourth_prop(
 ) -> tuple[g.Pt, g.Pt, float]:
     """Construct x = lb * lc / la via Thales on two rays from origin; returns (origin, X, x_len)."""
     X1 = (origin[0] + 500.0, origin[1])
-    X2 = (origin[0] + 350.0, origin[1] + 240.0)
-    d.add_point(origin); d.add_point(X1); d.add_point(X2)
+    X2 = (origin[0] + 180.0, origin[1] + 360.0)  # ~63.4 deg, far from 15/35/55 deg circle clicks!
+    d.add_point(origin); d.add_point(X1)
     d.construct_ray(origin, X1); d.style(color="sky", pattern="dashed", weight="thin")
-    d.construct_ray(origin, X2); d.style(color="sky", pattern="dashed", weight="thin")
     A = r.lay_off_on_ray(d, origin, X1, seg_a, la, hide_ray=False, hide_dir_pt=False, ray_already_exists=True)
     B = r.lay_off_on_ray(d, origin, X1, seg_b, lb, hide_ray=False, hide_dir_pt=True, ray_already_exists=True)
+    d.add_point(X2)
+    d.construct_ray(origin, X2); d.style(color="sky", pattern="dashed", weight="thin")
     C = r.lay_off_on_ray(d, origin, X2, seg_c, lc, hide_ray=False, hide_dir_pt=False, ray_already_exists=True)
     d.construct_segment(A, C); d.style(color="sky", pattern="dashed", weight="thin")
     d.construct_parallel(B, g.midpoint(A, C)); d.style(color="sky", pattern="dashed", weight="thin")
@@ -46,15 +47,17 @@ def _fourth_prop(
 # (Leg c = AB = d * ha / (ha - d) via fourth proportional -> right tri ADB -> C = (perp at A) n BD!)
 def build_r14(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_rev_ex14_right_tri_ha_bisector_trace.mp4")
-    h1, h2, seg_h, lh = r.add_given_segment(d, (300, 260), (500, 260))  # ha = 200
-    d1, d2, seg_d, ld = r.add_given_segment(d, (300, 325), (430, 325))  # d = 130 -> ha - d = 70, c = 130*200/70 = 371.4
+    h1, h2, seg_h, lh = r.add_given_segment(d, (280, 300), (520, 300))  # ha = 240
+    d1, d2, seg_d, ld = r.add_given_segment(d, (280, 365), (420, 365))  # d = 140 -> ha - d = 100, c = 140*240/100 = 336
 
-    # Construct ha - d on segment h1-h2!
-    K = r.lay_off_on_ray(d, h1, h2, seg_d, ld, hide_ray=False, hide_dir_pt=False, ray_already_exists=True)
-    d.construct_segment(K, h2); seg_diff = g.midpoint(K, h2); ldiff = lh - ld
+    # Construct ha - d on a separate ray from R0=(410, 430) so seg_diff has ZERO overlap with seg_h!
+    R0 = (410, 430); d.add_point(R0)
+    H2c = r.lay_off_on_ray(d, R0, (740, 430), seg_h, lh, hide_ray=False, hide_dir_pt=False)
+    Kc = r.lay_off_on_ray(d, R0, (740, 430), seg_d, ld, hide_ray=True, hide_dir_pt=True, ray_already_exists=True)
+    d.construct_segment(Kc, H2c); seg_diff = g.midpoint(Kc, H2c); ldiff = lh - ld
 
     # Fourth proportional c = d * ha / (ha - d)
-    O0, Xc, lc = _fourth_prop(d, (640, 400), seg_diff, ldiff, seg_d, ld, seg_h, lh)
+    O0, Xc, lc = _fourth_prop(d, (820, 420), seg_diff, ldiff, seg_d, ld, seg_h, lh)
     seg_c = g.midpoint(O0, Xc)
 
     # Right triangle ADB with hypotenuse AB = c and leg AD = ha
@@ -89,7 +92,7 @@ def build_r14(d: GSPDriver) -> None:
     d.construct_angle_bisector(A, C, B); d.style(color="green", pattern="dashed", weight="medium")
     d.deselect(); d.pause(0.2)
     d.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa/ch01_rev_ex14.png")
-    d.drag_vertex(d2, [(442, 325), (418, 325), (430, 325)], step_dur=0.55)
+    d.drag_vertex(d2, [(435, 365), (405, 365), (420, 365)], step_dur=0.55)
     d.finish_problem("sketches/ch01/rev_ex14_right_tri_ha_bisector_trace.gsp")
 
 
@@ -402,8 +405,8 @@ def build_r21(d: GSPDriver) -> None:
     # AB = 520 (AB/2 = 260), AC = hypot(160, 420) = 449.4!
     # Pick P = (960, 940): parallel through P to AC meets AB at U = (960 - 160*(280/420), 660) = (853.3, 660) -> AU = 33.3, UP = 299.6!
     # Then d = 260 * 449.4 / 299.6 = 390.0! t = sqrt(390 * 33.3) = 114.0! x = (390 + sqrt(390^2 - 4*114^2))/2 = 353.3 <= 520!!
-    A, B, C = (1180, 660), (1700, 660), (1340, 1080)
-    P = (1320, 940)
+    A, B, C = (1180, 740), (1700, 740), (1340, 1160)
+    P = (1345, 1000)
     d.add_point(A, "A"); d.add_point(B, "B"); d.add_point(C, "C"); d.add_point(P, "P")
     r.draw_triangle(d, A, B, C, color="black", weight="thick")
 
@@ -414,10 +417,15 @@ def build_r21(d: GSPDriver) -> None:
     par_p = g.parallel_line(P, g.Line(A, C))
     U = g.line_line_intersect(par_p, g.Line(A, B))
     d.construct_intersection(g.midpoint(P, U), g.lerp(A, Mc, 0.5), "U")
+    # Hide full parallel line par_p (click well above U) so it never crosses seg(A, K)!
+    pux, puy = par_p.direction()
+    if puy > 0:
+        pux, puy = -pux, -puy
+    d.select_objects((U[0] + pux * 160.0, U[1] + puy * 160.0)); d.hide_selected()
     d.construct_segment(A, U); d.construct_segment(U, P)
     lau, lup = g.dist(A, U), g.dist(U, P)
 
-    # Fourth proportional d = (AB/2 * AC) / UP at safe left center O0 = (600, 600), well left of A=(1180, 660)!
+    # Fourth proportional d = (AB/2 * AC) / UP at safe left center O0 = (600, 600), well above/left of seg(A,K)!
     O0, Xd, ld = _fourth_prop(d, (600, 600), g.midpoint(U, P), lup, g.midpoint(A, Mc), lab2, g.midpoint(A, C), lac)
     seg_d = g.midpoint(O0, Xd)
 
@@ -427,13 +435,15 @@ def build_r21(d: GSPDriver) -> None:
     # CHECK THAT!! If W is on semicircle(A, D) at height t above A-D, and foot is X, then AX * XD = WX^2 = t^2 = d * AU!!
     # ZERO EXTRA SEGMENTS NEEDED!!)
     D = r.lay_off_on_ray(d, A, B, seg_d, ld, label="D", hide_ray=True, hide_dir_pt=False, ray_already_exists=False)
-    d.construct_segment(A, D)
-    M_ad = g.midpoint(A, D); d.construct_midpoint(M_ad)
+    # Use Perp Bisector custom tool on (A, D) and intersect with AB to get red point M_ad cleanly!
+    d.invoke_tool("Perp Bisector", A, D)
+    M_ad = g.midpoint(A, D)
+    d.construct_intersection((M_ad[0], M_ad[1] - 120.0), g.lerp(A, B, 0.85))
     d.construct_circle(M_ad, A); d.style(color="green", pattern="dashed", weight="medium")
     c_ad = g.Circle(M_ad, ld / 2.0)
 
-    # Perp at U meets c_ad at K -> chord AK = t = sqrt(d * AU)!!
-    d.construct_perp(U, g.lerp(A, B, 0.8)); d.style(color="sky", pattern="dashed", weight="thin")
+    # Perp at U meets c_ad at K -> chord AK = t = sqrt(d * AU)!! (0.90 is 48px clear of D and 52px clear of B!)
+    d.construct_perp(U, g.lerp(A, B, 0.90)); d.style(color="sky", pattern="dashed", weight="thin")
     l_pu = g.perp_line(U, g.Line(A, B))
     k_pts = g.line_circle_intersect(l_pu, c_ad)
     K = k_pts[0] if k_pts[0][1] < k_pts[1][1] else k_pts[1]
@@ -444,8 +454,15 @@ def build_r21(d: GSPDriver) -> None:
     d.select_objects(K_low); d.hide_selected()
     d.construct_segment(A, K); lt = g.dist(A, K)
 
-    # Parallel to AD at height t = AK meets c_ad at W -> foot of W on AB is EXACT X!!
-    _, par_t = r.construct_parallel_at_distance(d, A, D, g.midpoint(A, K), lt, above=True, line_exists=True, color="green")
+    # Parallel to AD at height t = AK using existing Perp Bisector through M_ad (43px inside c_ad -> zero tangency!)
+    d.construct_circle_by_radius(M_ad, g.midpoint(A, K))
+    c_t = g.Circle(M_ad, lt)
+    Qt = (M_ad[0], M_ad[1] - lt); Qt_low = (M_ad[0], M_ad[1] + lt)
+    ct_pt = g.pick_safe_click_on_circle(c_t, [M_ad, Mc, Qt, Qt_low], bounds=BOUNDS)
+    d.construct_intersection(ct_pt, (M_ad[0], M_ad[1] - lt * 0.55))
+    d.construct_parallel(Qt, g.lerp(A, B, 0.90)); d.style(color="green", pattern="dashed", weight="medium")
+    d.select_objects(ct_pt, Qt, Qt_low); d.hide_selected()
+    par_t = g.Line((A[0], Qt[1]), (B[0], Qt[1]))
     w_pts = g.line_circle_intersect(par_t, c_ad)
     W = w_pts[0] if w_pts[0][0] > w_pts[1][0] else w_pts[1]
     W_other = w_pts[1] if W == w_pts[0] else w_pts[0]
@@ -454,9 +471,9 @@ def build_r21(d: GSPDriver) -> None:
                              g.pick_safe_click_on_circle(c_ad, avoid2, bounds=BOUNDS))
     d.select_objects(W_other, M_ad); d.hide_selected()
 
-    d.construct_perp(W, g.lerp(A, B, 0.85)); d.style(color="sky", pattern="dashed", weight="thin")
+    d.construct_perp(W, g.lerp(A, B, 0.90)); d.style(color="sky", pattern="dashed", weight="thin")
     X = (W[0], A[1])
-    d.construct_intersection(g.midpoint(W, X), g.lerp(A, B, 0.85), "X")
+    d.construct_intersection(g.midpoint(W, X), g.lerp(A, B, 0.90), "X")
 
     # Line XP meets AC at Y -> Area(AXY) == 1/2 Area(ABC)!!
     d.construct_line(X, P); d.style(color="blue", pattern="solid", weight="thick")
@@ -468,7 +485,7 @@ def build_r21(d: GSPDriver) -> None:
 
     d.deselect(); d.pause(0.2)
     d.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa/ch01_rev_ex21.png")
-    d.drag_vertex(P, [(1345, 920), (1295, 960), (1320, 940)], step_dur=0.55)
+    d.drag_vertex(P, [(1370, 980), (1320, 1020), (1345, 1000)], step_dur=0.55)
     d.finish_problem("sketches/ch01/rev_ex21_line_through_P_bisect_area.gsp")
 
 
@@ -576,7 +593,7 @@ def build_r24(d: GSPDriver) -> None:
     vT, tp1, tp2 = r.add_given_angle(d, (240, 320), len_ray=120, deg1=0, deg2=-52, label="t0")
 
     L1, L2 = (420, 1020), (1600, 1020)
-    A, B = (820, 620), (1180, 700)
+    A, B = (820, 620), (1180, 560)  # angle(A->B) = -9.5 deg, far from 15 deg circle click!
     d.add_point(L1); d.add_point(L2); d.add_point(A, "A"); d.add_point(B, "B")
     d.construct_line(L1, L2); d.style(color="black", pattern="solid", weight="thick")
     l_base = g.Line(L1, L2)
@@ -596,7 +613,7 @@ def build_r24(d: GSPDriver) -> None:
     # Rotate line l around A by angle theta (counterclockwise in screen coords, i.e. -52 deg):
     # Vertical line through A ALREADY exists from construct_parallel(A, g.midpoint(B, Hb)) above!
     Ha = (A[0], L1[1])
-    d.construct_intersection((A[0], L1[1] - 45.0), (1400, L1[1]))
+    d.construct_intersection((A[0], 780.0), (1400, L1[1]))
     ray_rot = r.copy_angle_to_ray(d, vT, tp1, tp2, A, Ha, same_orientation=True, ray_dst_exists=True)
     d.construct_circle(A, Ha); c_ha = g.Circle(A, g.dist(A, Ha))
     ux, uy = ray_rot.direction()
@@ -628,7 +645,7 @@ def build_r24(d: GSPDriver) -> None:
     d.construct_segment(B, Q); d.style(color="blue", pattern="solid", weight="thick")
     d.deselect(); d.pause(0.2)
     d.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa/ch01_rev_ex24.png")
-    d.drag_vertex(B, [(1230, 680), (1130, 720), (1180, 700)], step_dur=0.55)
+    d.drag_vertex(B, [(1230, 540), (1130, 580), (1180, 560)], step_dur=0.55)
     d.finish_problem("sketches/ch01/rev_ex24_equal_segments_angle_line.gsp")
 
 

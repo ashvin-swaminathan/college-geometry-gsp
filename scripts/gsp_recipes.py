@@ -307,11 +307,11 @@ def construct_locus7_circle(
     same_orient = (src_cross * want_cross) > 0
 
     ray_at = copy_angle_to_ray(d, v_ang, p1_ang, p2_ang, A, B, same_orientation=same_orient, ray_dst_exists=seg_ab_exists)
-    # Pick a click on the POSITIVE side of the ray from A!
+    # Pick a click on the POSITIVE side of the ray close to A (minimizes angular lever-arm drift!)
     ux, uy = ray_at.direction()
-    at_click = (A[0] + ux * 160.0, A[1] + uy * 160.0)
+    at_click = (A[0] + ux * 78.0, A[1] + uy * 78.0)
     if not (BOUNDS[0] <= at_click[0] <= BOUNDS[2] and BOUNDS[1] <= at_click[1] <= BOUNDS[3]):
-        at_click = (A[0] + ux * 90.0, A[1] + uy * 90.0)
+        at_click = (A[0] + ux * 55.0, A[1] + uy * 55.0)
 
     d.construct_perp(A, at_click)
     perp_at = g.perp_line(A, ray_at)

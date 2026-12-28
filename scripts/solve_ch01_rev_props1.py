@@ -290,8 +290,8 @@ def build_r36(d: GSPDriver) -> None:
     d.construct_circle(O, A); d.style(color="black", pattern="solid", weight="thick")
     d.construct_line(O, A); d.style(color="sky", pattern="dashed", weight="thin")
 
-    # P on (O) at -28 deg -> <AOP = 28 deg -> <AOR = 84 deg!
-    P = c_o.point_at_angle(-28)
+    # P on (O) at -42 deg -> AN = 72px (clean separation!), <AOP = 42 deg -> <AOR = 126 deg!
+    P = c_o.point_at_angle(-42)
     d.add_point(P, "P")
     d.construct_perp(P, g.midpoint(O, A)); d.style(color="sky", pattern="dashed", weight="thin")
     N = (P[0], O[1])
@@ -318,7 +318,7 @@ def build_r36(d: GSPDriver) -> None:
     d.construct_segment(O, R); d.style(color="red", pattern="solid", weight="thick")
     d.deselect(); d.pause(0.2)
     d.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa/ch01_rev_ex36.png")
-    d.drag_vertex(P, [c_o.point_at_angle(-20), c_o.point_at_angle(-36), c_o.point_at_angle(-28)], step_dur=0.6)
+    d.drag_vertex(P, [c_o.point_at_angle(-34), c_o.point_at_angle(-50), c_o.point_at_angle(-42)], step_dur=0.6)
     d.finish_problem("sketches/ch01/rev_ex36_prop_triple_angle.gsp")
 
 
