@@ -1,0 +1,458 @@
+"""
+High-level Geometer's Sketchpad 5.11 (build 3060) driver over VNC for the
+headless Tart macOS VM (2048x1536 Retina framebuffer).
+
+All actions use calibrated menu clicks and exact canvas coordinates (zero
+fragile Command-key mappings), so every construction is 100% deterministic
+and visually authentic on video.
+"""
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import time
+from pathlib import Path
+from typing import Iterable, Optional, Tuple
+
+import numpy as np
+from vnc_client import VNCClient
+
+Pt = Tuple[float, float]
+
+# Calibrated coordinates on 2048x1536 Retina VM framebuffer
+MENUS = {
+    "sketchpad": (180, 26),
+    "file": (308, 26),
+    "edit": (394, 26),
+    "display": (504, 26),
+    "construct": (648, 26),
+    "transform": (816, 26),
+    "measure": (974, 26),
+    "number": (1126, 26),
+    "graph": (1252, 26),
+    "window": (1372, 26),
+    "help": (1485, 26),
+}
+
+TOOLS = {
+    "arrow": (44, 148),
+    "point": (44, 232),
+    "compass": (44, 318),
+    "straightedge": (44, 405),
+    "polygon": (44, 492),
+    "text": (44, 578),
+    "marker": (44, 665),
+    "info": (44, 752),
+    "custom": (44, 838),
+}
+
+FILE_ITEMS = {
+    "new": 92,
+    "open": 140,
+    "close": 256,
+    "save": 305,
+    "save_as": 352,
+    "export_web": 468,
+    "document_options": 540,
+}
+
+EDIT_ITEMS = {
+    "undo": 92,
+    "redo": 140,
+    "cut": 212,
+    "copy": 256,
+    "paste": 300,
+    "clear": 344,
+    "select_all": 492,
+    "select_parents": 540,
+    "select_children": 588,
+}
+
+CONSTRUCT_ITEMS = {
+    "point_on_object": 92,
+    "midpoint": 142,
+    "intersection": 188,
+    "segment": 258,
+    "ray": 305,
+    "line": 352,
+    "parallel_line": 400,
+    "perpendicular_line": 448,
+    "angle_bisector": 496,
+    "circle_center_point": 570,
+    "circle_center_radius": 618,
+    "arc_on_circle": 665,
+    "arc_3_points": 712,
+    "interior": 784,
+    "locus": 856,
+}
+
+DISPLAY_ITEMS = {
+    "point_style": 92,
+    "line_style": 140,
+    "color": 188,
+    "text": 236,
+    "hide": 305,
+    "show_all_hidden": 352,
+    "show_labels": 422,
+    "label": 470,
+    "trace": 540,
+    "erase_traces": 588,
+    "animate": 656,
+}
+
+LINE_STYLE_ITEMS = {
+    "hairline": 140,
+    "thin": 186,
+    "medium": 234,
+    "thick": 282,
+    "solid": 352,
+    "dashed": 400,
+    "dotted": 446,
+}
+
+COLOR_ITEMS = {
+    "black": 182,
+    "blue": 230,
+    "sky": 278,
+    "cyan": 326,
+    "lime": 374,
+    "yellow": 422,
+    "red": 470,
+    "magenta": 518,
+    "pink": 566,
+    "purple": 614,
+    "green": 662,
+    "brown": 710,
+    "navy": 758,
+}
+
+TRANSFORM_ITEMS = {
+    "mark_center": 92,
+    "mark_mirror": 140,
+    "mark_angle": 188,
+    "mark_ratio": 236,
+    "mark_vector": 284,
+    "mark_distance": 332,
+    "translate": 402,
+    "rotate": 450,
+    "dilate": 498,
+    "reflect": 546,
+    "iterate": 616,
+}
+
+DESELECT_PT = (1960, 175)
+VM_SHARED_ROOT = "/Volumes/My Shared Files/project"
+HOST_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def discover_vnc_endpoint(log_path: Optional[str] = None) -> Tuple[str, int, str]:
+    if os.environ.get("GSP_VNC_PORT") and os.environ.get("GSP_VNC_PASS"):
+        return ("127.0.0.1", int(os.environ["GSP_VNC_PORT"]), os.environ["GSP_VNC_PASS"])
+    candidates = []
+    if log_path:
+        candidates.append(Path(log_path))
+    else:
+        log_dir = os.environ.get("GSP_VNC_LOG_DIR")
+        if log_dir and Path(log_dir).exists():
+            candidates.extend(sorted(Path(log_dir).glob("*.log"), key=lambda p: p.stat().st_mtime, reverse=True))
+    for p in candidates:
+        txt = p.read_text(errors="ignore")
+        m = re.search(r"vnc://:([^@]+)@([^:]+):(\d+)", txt)
+        if m:
+            return (m.group(2), int(m.group(3)), m.group(1))
+    raise RuntimeError("Could not discover Tart VNC endpoint; set GSP_VNC_PORT and GSP_VNC_PASS")
+
+
+class GSPDriver:
+    def __init__(self, vnc: VNCClient, speed: float = 1.0):
+        self.vnc = vnc
+        self.vnc.draw_cursor_in_video = True
+        self.speed = speed
+        self.current_tool = "arrow"
+
+    def _d(self, sec: float) -> float:
+        return max(0.03, sec / self.speed)
+
+    def pause(self, sec: float = 0.2) -> None:
+        time.sleep(self._d(sec))
+
+    # --- Tool & Menu helpers ---
+
+    def select_tool(self, tool: str) -> None:
+        x, y = TOOLS[tool]
+        self.vnc.click(x, y, move_dur=self._d(0.14))
+        self.current_tool = tool
+        self.pause(0.10)
+
+    def deselect(self) -> None:
+        if self.current_tool != "arrow":
+            self.select_tool("arrow")
+        self.vnc.click(*DESELECT_PT, move_dur=self._d(0.10))
+        self.pause(0.08)
+
+    def click_menu(self, menu: str, item_y: int, item_x_offset: int = 80) -> None:
+        mx, my = MENUS[menu]
+        self.vnc.click(mx, my, move_dur=self._d(0.14))
+        self.pause(0.28)
+        self.vnc.click(mx + item_x_offset, item_y, move_dur=self._d(0.14))
+        self.pause(0.42)
+
+    def file_menu(self, item: str) -> None:
+        self.click_menu("file", FILE_ITEMS[item], item_x_offset=80)
+
+    def edit_menu(self, item: str) -> None:
+        self.click_menu("edit", EDIT_ITEMS[item], item_x_offset=80)
+
+    def construct(self, item: str) -> None:
+        self.click_menu("construct", CONSTRUCT_ITEMS[item], item_x_offset=80)
+
+    def display(self, item: str) -> None:
+        self.click_menu("display", DISPLAY_ITEMS[item], item_x_offset=80)
+
+    def transform(self, item: str) -> None:
+        self.click_menu("transform", TRANSFORM_ITEMS[item], item_x_offset=80)
+
+    # --- Styling ---
+
+    def set_line_style(self, style: str) -> None:
+        mx, my = MENUS["display"]
+        self.vnc.click(mx, my, move_dur=self._d(0.12))
+        self.pause(0.20)
+        self.vnc.move(mx + 80, DISPLAY_ITEMS["line_style"], duration=self._d(0.12))
+        self.pause(0.32)
+        self.vnc.click(980, LINE_STYLE_ITEMS[style], move_dur=self._d(0.14))
+        self.pause(0.22)
+
+    def set_color(self, color: str) -> None:
+        mx, my = MENUS["display"]
+        self.vnc.click(mx, my, move_dur=self._d(0.12))
+        self.pause(0.20)
+        self.vnc.move(mx + 80, DISPLAY_ITEMS["color"], duration=self._d(0.12))
+        self.pause(0.32)
+        self.vnc.click(1000, COLOR_ITEMS[color], move_dur=self._d(0.14))
+        self.pause(0.22)
+
+    def hide_selected(self) -> None:
+        self.display("hide")
+
+    def show_labels(self) -> None:
+        self.display("show_labels")
+
+    def rename_selected_label(self, label: str) -> None:
+        self.display("label")
+        self.pause(0.25)
+        self.vnc.type_text(label, delay=0.025)
+        self.pause(0.10)
+        self.vnc.key_tap("return")
+        self.pause(0.25)
+
+    def select_all(self) -> None:
+        if self.current_tool != "arrow":
+            self.select_tool("arrow")
+        self.edit_menu("select_all")
+
+    def clear_all(self) -> None:
+        self.select_all()
+        self.edit_menu("clear")
+
+    def clear_including_hidden(self) -> None:
+        """Unhide any hidden construction objects, then clear the entire canvas."""
+        self.deselect()
+        self.display("show_all_hidden")
+        self.pause(0.15)
+        self.select_all()
+        self.edit_menu("clear")
+        self.deselect()
+
+    # --- Geometry primitives ---
+
+    def add_point(self, pt: Pt, label: Optional[str] = None) -> Pt:
+        if self.current_tool != "point":
+            self.select_tool("point")
+        self.vnc.click(pt[0], pt[1], move_dur=self._d(0.16))
+        self.pause(0.12)
+        if label:
+            self.show_labels()
+            self.rename_selected_label(label)
+        return pt
+
+    def select_objects(self, *pts: Pt, clear_first: bool = True) -> None:
+        if clear_first:
+            self.deselect()
+        elif self.current_tool != "arrow":
+            self.select_tool("arrow")
+        for pt in pts:
+            self.vnc.click(pt[0], pt[1], move_dur=self._d(0.14))
+            self.pause(0.10)
+
+    def construct_segment(self, p1: Pt, p2: Pt) -> None:
+        self.select_objects(p1, p2)
+        self.construct("segment")
+
+    def construct_line(self, p1: Pt, p2: Pt) -> None:
+        self.select_objects(p1, p2)
+        self.construct("line")
+
+    def construct_ray(self, p1: Pt, p2: Pt) -> None:
+        self.select_objects(p1, p2)
+        self.construct("ray")
+
+    def construct_midpoint(self, seg_click_pt: Pt, label: Optional[str] = None) -> None:
+        self.select_objects(seg_click_pt)
+        self.construct("midpoint")
+        if label:
+            self.show_labels()
+            self.rename_selected_label(label)
+
+    def construct_perp(self, point_pt: Pt, line_click_pt: Pt) -> None:
+        self.select_objects(point_pt, line_click_pt)
+        self.construct("perpendicular_line")
+
+    def construct_parallel(self, point_pt: Pt, line_click_pt: Pt) -> None:
+        self.select_objects(point_pt, line_click_pt)
+        self.construct("parallel_line")
+
+    def construct_angle_bisector(self, a: Pt, vertex: Pt, b: Pt) -> None:
+        self.select_objects(a, vertex, b)
+        self.construct("angle_bisector")
+
+    def construct_circle(self, center: Pt, through_pt: Pt) -> None:
+        self.select_objects(center, through_pt)
+        self.construct("circle_center_point")
+
+    def construct_circle_by_radius(self, center: Pt, seg_click_pt: Pt) -> None:
+        self.select_objects(center, seg_click_pt)
+        self.construct("circle_center_radius")
+
+    def construct_intersection(self, obj1_pt: Pt, obj2_pt: Pt, label: Optional[str] = None) -> None:
+        self.select_objects(obj1_pt, obj2_pt)
+        self.construct("intersection")
+        if label:
+            self.show_labels()
+            self.rename_selected_label(label)
+
+    def construct_point_on_object(self, obj_pt: Pt, label: Optional[str] = None) -> None:
+        self.select_objects(obj_pt)
+        self.construct("point_on_object")
+        if label:
+            self.show_labels()
+            self.rename_selected_label(label)
+
+    def construct_locus(self, driven_pt: Pt, driver_pt: Pt) -> None:
+        self.select_objects(driven_pt, driver_pt)
+        self.construct("locus")
+
+    def drag_vertex(self, start: Pt, waypoints: Iterable[Pt], step_dur: float = 0.65) -> Pt:
+        self.deselect()
+        cur = start
+        self.vnc.move(cur[0], cur[1], duration=self._d(0.18))
+        self.vnc._send_pointer(int(round(cur[0])), int(round(cur[1])), 1)
+        self.pause(0.10)
+        for wp in waypoints:
+            steps = 30
+            dt = self._d(step_dur) / steps
+            for i in range(1, steps + 1):
+                t = i / steps
+                e = t * t * (3 - 2 * t)
+                nx = cur[0] + (wp[0] - cur[0]) * e
+                ny = cur[1] + (wp[1] - cur[1]) * e
+                self.vnc._send_pointer(int(round(nx)), int(round(ny)), 1)
+                time.sleep(dt)
+            cur = wp
+            self.pause(0.14)
+        self.vnc._send_pointer(int(round(cur[0])), int(round(cur[1])), 0)
+        self.pause(0.18)
+        return cur
+
+    # --- Custom Tools ---
+
+    def create_custom_tool(self, tool_name: str, select_all: bool = True) -> None:
+        if select_all:
+            self.select_all()
+        self.vnc.press_hold_drag_release(44, 838, 180, 848, hold_before_drag=0.5, drag_dur=0.25)
+        self.pause(0.50)
+        self.vnc.type_text(tool_name, delay=0.025)
+        self.pause(0.15)
+        self.vnc.key_tap("return")
+        self.pause(0.40)
+
+    def select_custom_tool_at_y(self, menu_y: int) -> None:
+        self.vnc.press_hold_drag_release(44, 838, 180, menu_y, hold_before_drag=0.5, drag_dur=0.28)
+        self.current_tool = "custom"
+        self.pause(0.20)
+
+    # --- Document management ---
+
+    def new_sketch(self) -> None:
+        self.file_menu("new")
+        self.pause(0.45)
+        self.resize_active_window_to_full()
+
+    def close_sketch(self) -> None:
+        self.file_menu("close")
+        self.pause(0.35)
+
+    def resize_active_window_to_full(self) -> None:
+        frame = self.vnc.get_frame()
+        white = (frame[:, :, 0] > 248) & (frame[:, :, 1] > 248) & (frame[:, :, 2] > 248)
+        ys, xs = np.where(white[100:, 110:])
+        if len(xs) > 0:
+            max_x = int(xs.max()) + 110
+            max_y = int(ys.max()) + 100
+            if max_x < 1950 or max_y < 1450:
+                self.vnc.drag(max_x, max_y, 2032, 1520, duration=0.28, steps=18)
+                self.pause(0.30)
+
+    def save_as(self, rel_path: str) -> Path:
+        """
+        Save current GSP document via File -> Save As... into the VM's default
+        save folder (~/Documents), then copy it into our shared host project folder.
+        """
+        host_path = HOST_PROJECT_ROOT / rel_path
+        host_path.parent.mkdir(parents=True, exist_ok=True)
+        unique_stem = f"gsp_export_{int(time.time() * 1000)}"
+
+        self.deselect()
+        self.file_menu("save_as")
+        time.sleep(1.5)
+        self.vnc.type_text(unique_stem, delay=0.025)
+        time.sleep(0.35)
+        self.vnc.key_tap("return")
+        time.sleep(1.3)
+
+        vm_dest = f"{VM_SHARED_ROOT}/{rel_path}"
+        cmd = (
+            f'f=$(find "{VM_SHARED_ROOT}/tools" "$HOME/Documents" "$HOME/Desktop" "$HOME" -maxdepth 2 -name "*{unique_stem[4:]}*" 2>/dev/null | head -n 1); '
+            f'if [ -n "$f" ]; then mkdir -p "$(dirname "{vm_dest}")" && cp "$f" "{vm_dest}" && rm -f "$f" && echo "SAVED:$f"; '
+            f'else echo "NOT_FOUND"; fi'
+        )
+        res = subprocess.run(["tart", "exec", "gsp-vm", "bash", "-c", cmd], capture_output=True, text=True)
+        print("save_as:", res.stdout.strip(), res.stderr.strip())
+        return host_path
+
+    def restart_fresh_gsp(self, open_rel_path: Optional[str] = None) -> None:
+        """Cleanly restart GSP inside VM (optional: opening a specific .gsp file)."""
+        subprocess.run(["tart", "exec", "gsp-vm", "bash", "-c", "killall Sketchpad 2>/dev/null || true"], check=False)
+        time.sleep(0.8)
+        if open_rel_path:
+            vm_path = f"{VM_SHARED_ROOT}/{open_rel_path}"
+            subprocess.run(["tart", "exec", "gsp-vm", "open", "-a", "/Applications/GSP 5.11 (3060).app", vm_path], check=True)
+        else:
+            subprocess.run(["tart", "exec", "gsp-vm", "open", "-a", "/Applications/GSP 5.11 (3060).app"], check=True)
+        time.sleep(2.5)
+        # Dismiss splash screen if shown
+        self.vnc.click(1000, 700, move_dur=0.1)
+        time.sleep(0.4)
+        self.resize_active_window_to_full()
+        self.current_tool = "arrow"
+        self.deselect()
+
+    def open_file_in_vm(self, rel_path: str) -> None:
+        vm_path = f"{VM_SHARED_ROOT}/{rel_path}"
+        subprocess.run(
+            ["tart", "exec", "gsp-vm", "open", "-a", "/Applications/GSP 5.11 (3060).app", vm_path],
+            check=True,
+        )
+        self.pause(1.2)
+        self.resize_active_window_to_full()

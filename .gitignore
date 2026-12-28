@@ -1,0 +1,12 @@
+# macOS & local files
+.DS_Store
+*.pdf
+*.zip
+__pycache__/
+*.pyc
+.venv/
+
+# Temporary capture frames / scratch recordings
+scratch/
+*.raw
+*.mkv
