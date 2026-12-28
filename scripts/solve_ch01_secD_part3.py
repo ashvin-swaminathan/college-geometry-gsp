@@ -347,19 +347,19 @@ def build_s21_06(d: GSPDriver) -> None:
 # §22 Ex. 1: Triangle ABC given hc-hb, B, C (right tri CGH gives CH=b-c -> ext bis at H meets ray CB at B!)
 def build_s22_01(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secD_s22_ex01_tri_hdiff_B_C.mp4")
-    h1, h2, seg_h, lh = r.add_given_segment(d, (220, 200), (340, 200))  # hc-hb = 120
-    vB, bp1, bp2 = r.add_given_angle(d, (700, 310), len_ray=105, deg1=0, deg2=-74, label="B0")
-    vC, cp1, cp2 = r.add_given_angle(d, (1040, 310), len_ray=105, deg1=0, deg2=-48, label="C0")
+    h1, h2, seg_h, lh = r.add_given_segment(d, (220, 200), (365, 200))  # hc-hb = 145
+    vB, bp1, bp2 = r.add_given_angle(d, (700, 310), len_ray=110, deg1=0, deg2=-86, label="B0")
+    vC, cp1, cp2 = r.add_given_angle(d, (1040, 310), len_ray=110, deg1=0, deg2=-38, label="C0")
 
-    # Construct A = 180 - B - C = 58 deg at V0 = (1440, 410)
-    V0 = (1440, 410); Vr, Vl = (1545, 410), (1335, 410)
+    # Construct A = 180 - B - C = 56 deg at V0 = (1440, 410) -> (B-C)/2 = 24 deg (clean 24-deg intersection at B!)
+    V0 = (1440, 410); Vr, Vl = (1550, 410), (1330, 410)
     d.add_point(V0); d.add_point(Vr); d.add_point(Vl)
     d.construct_line(Vl, Vr); d.style(color="sky", pattern="dashed", weight="thin")
     r1 = r.copy_angle_to_ray(d, vB, bp1, bp2, V0, Vr, same_orientation=True, ray_dst_exists=True)
-    u1x, u1y = r1.direction(); U1 = (V0[0] + u1x * 105.0, V0[1] + u1y * 105.0)
+    u1x, u1y = r1.direction(); U1 = (V0[0] + u1x * 110.0, V0[1] + u1y * 110.0)
     r2 = r.copy_angle_to_ray(d, vC, cp1, cp2, V0, U1, same_orientation=True, ray_dst_exists=True)
-    u2x, u2y = r2.direction(); U2 = (V0[0] + u2x * 105.0, V0[1] + u2y * 105.0)
-    d.construct_circle(V0, Vr); c_v = g.Circle(V0, 105.0)
+    u2x, u2y = r2.direction(); U2 = (V0[0] + u2x * 110.0, V0[1] + u2y * 110.0)
+    d.construct_circle(V0, Vr); c_v = g.Circle(V0, 110.0)
     cv_pt = g.pick_safe_click_on_circle(c_v, [V0, Vr, Vl, U2], bounds=BOUNDS)
     d.construct_intersection(cv_pt, (V0[0] + u2x * 150.0, V0[1] + u2y * 150.0))
     d.select_objects(cv_pt); d.hide_selected()
@@ -393,7 +393,7 @@ def build_s22_01(d: GSPDriver) -> None:
     r.draw_triangle(d, A, B, C, color="blue", weight="thick")
     d.deselect(); d.pause(0.2)
     d.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa/secD_s22_ex01.png")
-    d.drag_vertex(h2, [(370, 200), (310, 200), (340, 200)], step_dur=0.55)
+    d.drag_vertex(h2, [(395, 200), (335, 200), (365, 200)], step_dur=0.55)
     d.finish_problem("sketches/ch01/secD_s22_ex01_tri_hdiff_B_C.gsp")
 
 
