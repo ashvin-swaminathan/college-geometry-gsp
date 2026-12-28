@@ -99,10 +99,10 @@ def build_s18_01(d: GSPDriver) -> None:
 # §18 Ex. 2: Triangle ABC given b-c, a, B-C (aux tri BCD: BC=a, <CBD=(B-C)/2, CD=b-c -> obtuse <BDC!)
 def build_s18_02(d: GSPDriver) -> None:
     d.begin_problem("videos/ch01_secD_s18_ex02_tri_diff_a_diffBC.mp4")
-    d1, d2, seg_d, ld = r.add_given_segment(d, (220, 200), (340, 200))  # b-c = 120
+    d1, d2, seg_d, ld = r.add_given_segment(d, (220, 200), (395, 200))  # b-c = 175 (> 340*sin(22)=127.4)
     a1, a2, seg_a, la = r.add_given_segment(d, (220, 265), (560, 265))  # a = 340
-    vD, dp1, dp2 = r.add_given_angle(d, (920, 310), len_ray=110, deg1=0, deg2=-30, label="d0")
-    MD = _bisect_given_angle(d, vD, dp1, dp2)  # (B-C)/2 = 15 deg
+    vD, dp1, dp2 = r.add_given_angle(d, (920, 310), len_ray=140, deg1=0, deg2=-44, label="d0")
+    MD = _bisect_given_angle(d, vD, dp1, dp2)  # (B-C)/2 = 22 deg
 
     B, X = (740, 960), (1500, 960)
     d.add_point(B, "B"); d.add_point(X)
@@ -137,7 +137,7 @@ def build_s18_02(d: GSPDriver) -> None:
     r.draw_triangle(d, A, B, C, color="blue", weight="thick")
     d.deselect(); d.pause(0.2)
     d.vnc.screenshot(HOST_PROJECT_ROOT / "scratch/qa/secD_s18_ex02.png")
-    d.drag_vertex(d2, [(360, 200), (320, 200), (340, 200)], step_dur=0.55)
+    d.drag_vertex(d2, [(415, 200), (375, 200), (395, 200)], step_dur=0.55)
     d.finish_problem("sketches/ch01/secD_s18_ex02_tri_diff_a_diffBC.gsp")
 
 
@@ -225,15 +225,13 @@ def build_s18_05(d: GSPDriver) -> None:
     V0 = (1460, 420)
     Vr, Vl = (1565, 420), (1355, 420)
     d.add_point(V0); d.add_point(Vr); d.add_point(Vl)
-    d.construct_segment(Vl, Vr); d.style(color="sky", pattern="dashed", weight="thin")
+    d.construct_line(Vl, Vr); d.style(color="sky", pattern="dashed", weight="thin")
     ray_v1 = r.copy_angle_to_ray(d, vA, ap1, ap2, V0, Vr, same_orientation=True, ray_dst_exists=True)
     u1x, u1y = ray_v1.direction()
     U1 = (V0[0] + u1x * 105.0, V0[1] + u1y * 105.0)
     ray_v2 = r.copy_angle_to_ray(d, vB, bp1, bp2, V0, U1, same_orientation=True, ray_dst_exists=True)
     u2x, u2y = ray_v2.direction()
     U2 = (V0[0] + u2x * 105.0, V0[1] + u2y * 105.0)
-    d.add_point(U2)  # snaps onto ray_v2? Better: intersect with circle (V0, Vr) so U2 is dynamic!
-    d.select_objects(U2); d.hide_selected()
     d.construct_circle(V0, Vr); c_v0 = g.Circle(V0, 105.0)
     cv0_pt = g.pick_safe_click_on_circle(c_v0, [V0, Vr, Vl, U2], bounds=BOUNDS)
     d.construct_intersection(cv0_pt, (V0[0] + u2x * 150.0, V0[1] + u2y * 150.0))

@@ -330,6 +330,12 @@ class GSPDriver:
     def rename_selected_label(self, label: str) -> None:
         self.display("label")
         time.sleep(0.28)
+        # Safety guard: if Label... was disabled, the Display menu stayed open (Point Style '>' arrow
+        # shows ~79 dark pixels in [82:104, 825:870] vs 0 when closed). Dismiss cleanly without typing!
+        frame = self.vnc.get_frame()
+        if (frame[82:104, 825:870].mean(axis=2) < 160).sum() >= 20:
+            self.deselect()
+            return
         self.vnc.type_text(label, delay=0.025)
         time.sleep(0.10)
         self.vnc.key_tap("return")
@@ -523,7 +529,7 @@ class GSPDriver:
 
     def restart_fresh_gsp(self, open_rel_path: Optional[str] = None) -> None:
         """Cleanly restart GSP inside VM (optional: opening a specific .gsp file)."""
-        subprocess.run(["tart", "exec", "gsp-vm", "bash", "-c", "killall Sketchpad 2>/dev/null || true"], check=False)
+        subprocess.run(["tart", "exec", "gsp-vm", "bash", "-c", "killall Sketchpad Tips Calendar 2>/dev/null || true"], check=False)
         time.sleep(0.8)
         if open_rel_path:
             vm_path = f"{VM_SHARED_ROOT}/{open_rel_path}"
