@@ -61,6 +61,18 @@ Full notes, problem catalog, and synthetic proofs:
 | **Ch. I, Review Ex. 47** (p. 31) | Perpendicular bisectors of $AC, AB$ meet $AB, AC$ in $P, Q$; $B, C, P, Q, O$ are concyclic | [`rev_ex47_concyclic_BCPQO.gsp`](sketches/ch01/rev_ex47_concyclic_BCPQO.gsp) | [`ch01_rev_ex47_concyclic_BCPQO.mp4`](videos/ch01_rev_ex47_concyclic_BCPQO.mp4) |
 | **Ch. I, Review Ex. 59** (p. 32) | Locus of second intersection $S$ of $(PQB)$ & $(PRA)$ for fixed $A, B, C, D \in (O)$ and variable $P$ | [`rev_ex59_olympiad_locus.gsp`](sketches/ch01/rev_ex59_olympiad_locus.gsp) | [`ch01_rev_ex59_olympiad_locus.mp4`](videos/ch01_rev_ex59_olympiad_locus.mp4) |
 
+## Chapter II — Similitude and Homothecy
+
+Full notes and proofs: [`solutions/chapter-02/README.md`](solutions/chapter-02/README.md), [`solutions/chapter-02/part1-similitude-homothecy.md`](solutions/chapter-02/part1-similitude-homothecy.md).
+
+| Problem | Description | GSP Sketch | Recorded Video |
+|---|---|---|---|
+| **Ch. II, §31, Ex. 6** (p. 37) | Construct $\triangle ABC$ given side ratios $a:b:c$ and circumradius $R$ (using `Circumcircle` tool + homothecy) | [`s31_ex06_triangle_ratio_R.gsp`](sketches/ch02/s31_ex06_triangle_ratio_R.gsp) | [`ch02_s31_ex06_triangle_ratio_R.mp4`](videos/ch02_s31_ex06_triangle_ratio_R.mp4) |
+| **Ch. II, §44, Ex. 5** (p. 43) | Line through $P$ and inaccessible intersection of two given lines via homothetic triangles | [`s44_ex05_inaccessible_intersection.gsp`](sketches/ch02/s44_ex05_inaccessible_intersection.gsp) | [`ch02_s44_ex05_inaccessible_intersection.mp4`](videos/ch02_s44_ex05_inaccessible_intersection.mp4) |
+| **Ch. II, §46, Ex. 3** (p. 45) | Inscribe a square $DEFG$ inside a given triangle $\triangle ABC$ via homothecy | [`s46_ex03_inscribed_square_homothecy.gsp`](sketches/ch02/s46_ex03_inscribed_square_homothecy.gsp) | [`ch02_s46_ex03_inscribed_square_homothecy.mp4`](videos/ch02_s46_ex03_inscribed_square_homothecy.mp4) |
+| **Ch. II, §50, Ex. 1** (p. 49) | Chord through $P \in (O)$ bisected by given chord $AB$ via $H(P, \frac{1}{2})$ | [`s50_ex01_chord_bisected_by_chord.gsp`](sketches/ch02/s50_ex01_chord_bisected_by_chord.gsp) | [`ch02_s50_ex01_chord_bisected_by_chord.mp4`](videos/ch02_s50_ex01_chord_bisected_by_chord.mp4) |
+| **Ch. II, Supp. Ex. 2** (p. 52) | Midpoints of $AP, BQ, CR, DS$ (rhombus + 4 sub-triangle circumcenters) form a similar rhombus | [`supp_ex02_rhombus_circumcenters.gsp`](sketches/ch02/supp_ex02_rhombus_circumcenters.gsp) | [`ch02_supp_ex02_rhombus_circumcenters.mp4`](videos/ch02_supp_ex02_rhombus_circumcenters.mp4) |
+
 ## Repository Structure
 
 ```text
@@ -76,7 +88,7 @@ college-geometry-gsp/
 
 - [x] **Toolkit:** Master 7-tool GSP Custom Tools Library (`tools/CollegeGeometryTools.gsp`)
 - [ ] **Chapter I:** Geometric Constructions *(in progress — §2 Basic Constructions 9/9 complete + 10 exercises & review highlights complete)*
-- [ ] **Chapter II:** Similitude and Homothecy *(in progress — roadmap & Part 1 ready)*
+- [ ] **Chapter II:** Similitude and Homothecy *(in progress — Part 1: 5 flagship constructions, proofs & videos complete)*
 - [ ] **Chapter III:** Properties of the Triangle
 - [ ] **Chapter IV:** The Quadrilateral
 - [ ] **Chapter V:** The Simson Line
