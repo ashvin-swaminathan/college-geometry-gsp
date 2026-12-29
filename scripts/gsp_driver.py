@@ -102,29 +102,30 @@ DISPLAY_ITEMS = {
 }
 
 LINE_STYLE_ITEMS = {
-    "hairline": 140,
-    "thin": 186,
-    "medium": 234,
-    "thick": 282,
-    "solid": 352,
-    "dashed": 400,
-    "dotted": 446,
+    "hairline": 144,
+    "thin": 192,
+    "medium": 242,
+    "thick": 288,
+    "solid": 358,
+    "dashed": 406,
+    "dotted": 454,
 }
 
 COLOR_ITEMS = {
-    "black": 182,
-    "blue": 230,
-    "sky": 278,
-    "cyan": 326,
-    "lime": 374,
-    "yellow": 422,
-    "red": 470,
-    "magenta": 518,
-    "pink": 566,
-    "purple": 614,
-    "green": 662,
-    "brown": 710,
-    "navy": 758,
+    "black": 190,
+    "blue": 241,
+    "sky": 291,
+    "cyan": 341,
+    "lime": 391,
+    "yellow": 441,
+    "red": 491,
+    "magenta": 541,
+    "pink": 591,
+    "purple": 641,
+    "green": 691,
+    "orange": 741,
+    "brown": 741,
+    "navy": 791,
 }
 
 TRANSFORM_ITEMS = {
@@ -142,13 +143,13 @@ TRANSFORM_ITEMS = {
 }
 
 CUSTOM_TOOL_Y = {
-    "Perp Bisector": 1040,
-    "Circumcircle": 1086,
-    "Incircle": 1134,
-    "Orthocenter": 1180,
-    "Nine-Point Circle": 1228,
-    "Tangents (Pt to Circle)": 1274,
-    "Inverse Point": 1322,
+    "Perp Bisector": 1045,
+    "Circumcircle": 1089,
+    "Incircle": 1135,
+    "Orthocenter": 1177,
+    "Nine-Point Circle": 1221,
+    "Tangents (Pt to Circle)": 1265,
+    "Inverse Point": 1309,
 }
 
 BOUNDS = (150, 160, 1940, 1430)
@@ -184,6 +185,7 @@ class GSPDriver:
         self.speed = speed
         self.current_tool = "arrow"
         self._problems_since_restart = 999
+        self._pattern_is_solid = False
 
     def _d(self, sec: float) -> float:
         return max(0.03, sec / self.speed)
@@ -213,6 +215,7 @@ class GSPDriver:
                 self.restart_fresh_gsp("tools/CollegeGeometryTools.gsp")
                 self._problems_since_restart = 0
         self._problems_since_restart += 1
+        self._pattern_is_solid = False
         self.vnc.start_recording(HOST_PROJECT_ROOT / video_rel_path, fps=18, scale_to=(1200, 900), crf=23)
         self.pause(0.25)
 
@@ -229,17 +232,25 @@ class GSPDriver:
         """Select a Custom Tool from CollegeGeometryTools and click its Given points."""
         self.deselect()
         self.select_custom_tool_at_y(CUSTOM_TOOL_Y[tool_name])
+        time.sleep(0.22)
         for pt in pts:
-            self.vnc.click(pt[0], pt[1], move_dur=self._d(0.15))
-            self.pause(0.14)
-        self.pause(0.26)
+            self.vnc.click(pt[0], pt[1], move_dur=0.16)
+            time.sleep(0.24)
+        time.sleep(0.28)
         self.deselect()
+        self._pattern_is_solid = False
 
     def style(self, color: Optional[str] = None, weight: Optional[str] = None, pattern: Optional[str] = None) -> None:
         if color:
             self.set_color(color)
         if pattern:
-            self.set_line_style(pattern)
+            if pattern == "solid":
+                if not self._pattern_is_solid:
+                    self.set_line_style("solid")
+                    self._pattern_is_solid = True
+            else:
+                self.set_line_style(pattern)
+                self._pattern_is_solid = False
         if weight:
             self.set_line_style(weight)
 
@@ -272,12 +283,26 @@ class GSPDriver:
         self.vnc.click(*pt, move_dur=self._d(0.10))
         self.pause(0.08)
 
+    def _dismiss_if_menu_open(self, mx: int) -> bool:
+        """Detect a lingering open macOS menu dropdown (R-B warm tint over neutral titlebar) and dismiss with Escape."""
+        if not hasattr(self.vnc, "get_frame"):
+            return False
+        frame = self.vnc.get_frame()
+        x0, x1 = max(120, mx - 40), min(frame.shape[1], mx + 160)
+        bar = frame[72:105, x0:x1]
+        if bar.size > 0 and (bar[:, :, 0].astype(int) - bar[:, :, 2].astype(int)).mean() > 8.0:
+            self.vnc.key_tap("escape")
+            time.sleep(0.12)
+            return True
+        return False
+
     def click_menu(self, menu: str, item_y: int, item_x_offset: int = 80) -> None:
         mx, my = MENUS[menu]
-        self.vnc.click(mx, my, move_dur=self._d(0.14))
-        time.sleep(0.25)
-        self.vnc.click(mx + item_x_offset, item_y, move_dur=self._d(0.14))
-        time.sleep(0.34)
+        self.vnc.click(mx, my, move_dur=self._d(0.12))
+        time.sleep(0.20)
+        self.vnc.click(mx + item_x_offset, item_y, move_dur=self._d(0.12))
+        time.sleep(0.26)
+        self._dismiss_if_menu_open(mx)
 
     def file_menu(self, item: str) -> None:
         self.click_menu("file", FILE_ITEMS[item], item_x_offset=80)
@@ -298,25 +323,35 @@ class GSPDriver:
 
     def set_line_style(self, style: str) -> None:
         mx, my = MENUS["display"]
-        self.vnc.click(mx, my, move_dur=self._d(0.12))
-        time.sleep(0.26)
-        self.vnc.move(mx + 80, DISPLAY_ITEMS["line_style"], duration=self._d(0.12))
-        time.sleep(0.18)
-        self.vnc.move(mx + 140, DISPLAY_ITEMS["line_style"], duration=self._d(0.08))
-        time.sleep(0.30)
-        self.vnc.click(980, LINE_STYLE_ITEMS[style], move_dur=self._d(0.12))
-        time.sleep(0.28)
+        sub_y = DISPLAY_ITEMS["line_style"]
+        self.vnc.click(mx, my, move_dur=self._d(0.10))
+        time.sleep(0.20)
+        self.vnc.move(mx + 80, sub_y, duration=self._d(0.10))
+        time.sleep(0.12)
+        self.vnc.move(mx + 140, sub_y, duration=self._d(0.06))
+        time.sleep(0.24)
+        # Enter submenu HORIZONTALLY first, then move vertically to item (zero diagonal dismissal!)
+        self.vnc.move(980, sub_y, duration=self._d(0.08))
+        time.sleep(0.08)
+        self.vnc.click(980, LINE_STYLE_ITEMS[style], move_dur=self._d(0.08))
+        time.sleep(0.24)
+        self._dismiss_if_menu_open(mx)
 
     def set_color(self, color: str) -> None:
         mx, my = MENUS["display"]
-        self.vnc.click(mx, my, move_dur=self._d(0.12))
-        time.sleep(0.26)
-        self.vnc.move(mx + 80, DISPLAY_ITEMS["color"], duration=self._d(0.12))
-        time.sleep(0.18)
-        self.vnc.move(mx + 140, DISPLAY_ITEMS["color"], duration=self._d(0.08))
-        time.sleep(0.30)
-        self.vnc.click(1000, COLOR_ITEMS[color], move_dur=self._d(0.12))
-        time.sleep(0.28)
+        sub_y = DISPLAY_ITEMS["color"]
+        self.vnc.click(mx, my, move_dur=self._d(0.10))
+        time.sleep(0.20)
+        self.vnc.move(mx + 80, sub_y, duration=self._d(0.10))
+        time.sleep(0.12)
+        self.vnc.move(mx + 140, sub_y, duration=self._d(0.06))
+        time.sleep(0.24)
+        # Enter submenu HORIZONTALLY first, then move vertically to swatch (zero diagonal dismissal!)
+        self.vnc.move(1000, sub_y, duration=self._d(0.08))
+        time.sleep(0.08)
+        self.vnc.click(1000, COLOR_ITEMS[color], move_dur=self._d(0.08))
+        time.sleep(0.24)
+        self._dismiss_if_menu_open(mx)
 
     def hide_selected(self) -> None:
         self.display("hide")

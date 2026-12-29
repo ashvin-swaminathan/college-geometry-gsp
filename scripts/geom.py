@@ -38,6 +38,9 @@ class Line:
         ux, uy = self.direction()
         return (-uy, ux)
 
+    def project(self, p: Pt) -> Pt:
+        return foot_of_perp(p, self)
+
 
 @dataclass(frozen=True)
 class Circle:
@@ -138,6 +141,10 @@ def circumcircle(a: Pt, b: Pt, c: Pt) -> Circle:
     return Circle(o, dist(o, a))
 
 
+def circumcenter(a: Pt, b: Pt, c: Pt) -> Pt:
+    return circumcircle(a, b, c).center
+
+
 def incircle(a: Pt, b: Pt, c: Pt) -> Circle:
     sa = dist(b, c)
     sb = dist(c, a)
@@ -147,6 +154,48 @@ def incircle(a: Pt, b: Pt, c: Pt) -> Circle:
     area2 = abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]))
     r = area2 / p
     return Circle(inc, r)
+
+
+def incenter(a: Pt, b: Pt, c: Pt) -> Pt:
+    return incircle(a, b, c).center
+
+
+def excenter(a: Pt, b: Pt, c: Pt) -> Pt:
+    """Excenter opposite vertex a of triangle abc."""
+    sa = dist(b, c)
+    sb = dist(c, a)
+    sc = dist(a, b)
+    den = -sa + sb + sc
+    return ((-sa * a[0] + sb * b[0] + sc * c[0]) / den, (-sa * a[1] + sb * b[1] + sc * c[1]) / den)
+
+
+def angle_bisector_line(a: Pt, vertex: Pt, b: Pt) -> Line:
+    return angle_bisector(a, vertex, b)
+
+
+def circle_point_at_angle(center: Pt, radius: float, deg: float) -> Pt:
+    return Circle(center, radius).point_at_angle(deg)
+
+
+def add(a: Pt, b: Pt) -> Pt:
+    return (a[0] + b[0], a[1] + b[1])
+
+
+def sub(a: Pt, b: Pt) -> Pt:
+    return (a[0] - b[0], a[1] - b[1])
+
+
+def scale(a: Pt, s: float) -> Pt:
+    return (a[0] * s, a[1] * s)
+
+
+def unit(v: Pt) -> Pt:
+    n = math.hypot(v[0], v[1])
+    return (v[0] / n, v[1] / n)
+
+
+def cross(a: Pt, b: Pt) -> float:
+    return a[0] * b[1] - a[1] * b[0]
 
 
 def orthocenter(a: Pt, b: Pt, c: Pt) -> Pt:
@@ -189,6 +238,20 @@ def pick_safe_click_on_line(line: Line, avoid: list[Pt], min_dist: float = 35.0,
             if all(dist(pt, a) >= min_dist for a in avoid):
                 return pt
     return line.point_at(0.5)
+
+
+def pick_safe_click_on_ray(origin: Pt, dir_pt: Pt, avoid: list[Pt], min_dist: float = 32.0, bounds=(90, 90, 1200, 740)) -> Pt:
+    """Find a visible point strictly on the positive ray origin -> dir_pt (t > 0), far from `avoid`."""
+    x0, y0, x1, y1 = bounds
+    ux, uy = Line(origin, dir_pt).direction()
+    base = max(dist(origin, dir_pt), 100.0)
+    for frac in [0.45, 0.62, 0.30, 0.78, 0.18, 1.25, 1.55, 1.90, 0.88, 2.30]:
+        d_try = base * frac
+        pt = (origin[0] + ux * d_try, origin[1] + uy * d_try)
+        if x0 <= pt[0] <= x1 and y0 <= pt[1] <= y1:
+            if all(dist(pt, a) >= min_dist for a in avoid):
+                return pt
+    return lerp(origin, dir_pt, 0.5)
 
 
 def pick_safe_click_on_circle(circle: Circle, avoid: list[Pt], min_dist: float = 35.0, bounds=(90, 90, 1200, 740)) -> Pt:

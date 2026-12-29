@@ -17,6 +17,39 @@ from gsp_driver import BOUNDS, GSPDriver
 Pt = g.Pt
 
 
+def find_actual_dot(d: GSPDriver, approx_pt: Pt, radius: int = 44) -> Pt:
+    """
+    Read the live GSP frame and return the exact pixel centroid of the red GSP
+    point dot nearest `approx_pt` (within `radius` px). Eliminates accumulated
+    10-25px angular drift after copy_angle_to_ray / multi-step intersections.
+    """
+    if not hasattr(d.vnc, "get_frame"):
+        return approx_pt
+    frame = d.vnc.get_frame()
+    h, w, _ = frame.shape
+    cx0, cy0 = int(round(approx_pt[0])), int(round(approx_pt[1]))
+    x0, x1 = max(0, cx0 - radius), min(w, cx0 + radius + 1)
+    y0, y1 = max(0, cy0 - radius), min(h, cy0 + radius + 1)
+    box = frame[y0:y1, x0:x1]
+    if box.size == 0:
+        return approx_pt
+    # GSP point dots are saturated red (R > 160, G < 85, B < 85)
+    red = (box[:, :, 0] > 160) & (box[:, :, 1] < 85) & (box[:, :, 2] < 85)
+    ys, xs = np.where(red)
+    if len(xs) < 6:
+        return approx_pt
+    # Find nearest connected red pixel to approx_pt, then compute centroid of its local 11x11 dot patch!
+    gx = xs + x0
+    gy = ys + y0
+    d2 = (gx - approx_pt[0]) ** 2 + (gy - approx_pt[1]) ** 2
+    idx = int(np.argmin(d2))
+    px, py = gx[idx], gy[idx]
+    near = (np.abs(gx - px) <= 9) & (np.abs(gy - py) <= 9)
+    if near.sum() < 4:
+        return approx_pt
+    return (float(gx[near].mean()), float(gy[near].mean()))
+
+
 def add_given_segment(
     d: GSPDriver,
     p1: Pt,
@@ -177,6 +210,34 @@ def reflect_point_across_point(d: GSPDriver, pt: Pt, center: Pt, label: Optional
     return out
 
 
+def pick_clean_click_on_circle(
+    d: GSPDriver,
+    circle: g.Circle,
+    avoid: list[Pt],
+    f_before: Optional[np.ndarray] = None,
+    min_dist: float = 35.0,
+) -> Pt:
+    """
+    Pick a visible point on `circle` that is far from `avoid` AND (when `f_before`
+    is provided) was pure white BEFORE the circle was drawn — guaranteeing zero
+    collision with any pre-existing circles, lines, or segments!
+    """
+    x0, y0, x1, y1 = BOUNDS
+    if f_before is not None:
+        h_img, w_img = f_before.shape[:2]
+        for deg in range(15, 360, 15):
+            pt = circle.point_at_angle(deg)
+            px, py = int(round(pt[0])), int(round(pt[1]))
+            if not (x0 <= px <= x1 and y0 <= py <= y1):
+                continue
+            if not all(g.dist(pt, a) >= min_dist for a in avoid):
+                continue
+            patch = f_before[max(0, py - 9):min(h_img, py + 10), max(0, px - 9):min(w_img, px + 10)]
+            if patch.size > 0 and patch.min() > 235:
+                return pt
+    return g.pick_safe_click_on_circle(circle, avoid, min_dist=min_dist, bounds=BOUNDS)
+
+
 def copy_angle_to_ray(
     d: GSPDriver,
     v_src: Pt,
@@ -200,10 +261,11 @@ def copy_angle_to_ray(
     U2 = (v_src[0] + u2x * r, v_src[1] + u2y * r)
     # If p2_src is already at distance r (as created by add_given_angle), chord is U1-p2_src!
     if abs(g.dist(v_src, p2_src) - r) > 1.5:
+        f_b0 = d.vnc.get_frame() if hasattr(d.vnc, "get_frame") else None
         d.construct_circle(v_src, p1_src)
         c_s = g.Circle(v_src, r)
-        c_s_pt = g.pick_safe_click_on_circle(c_s, [v_src, p1_src, p2_src, U2], bounds=BOUNDS)
-        d.construct_intersection(c_s_pt, g.midpoint(v_src, p2_src))
+        c_s_pt = pick_clean_click_on_circle(d, c_s, [v_src, p1_src, p2_src, U2], f_before=f_b0)
+        d.construct_intersection(c_s_pt, g.lerp(v_src, p2_src, 0.28))
         d.select_objects(c_s_pt)
         d.hide_selected()
     else:
@@ -213,7 +275,7 @@ def copy_angle_to_ray(
     d.construct_segment(U1, U2)
     chord_pt = g.midpoint(U1, U2)
     chord_len = g.dist(U1, U2)
-    rad_pt = g.lerp(v_src, U1, 0.5)
+    rad_pt = g.lerp(v_src, U1, 0.28)
 
     # At v_dst: circle of radius r meets ray (v_dst -> dir_dst) at W1
     if not ray_dst_exists:
@@ -221,9 +283,10 @@ def copy_angle_to_ray(
     l_d = g.Line(v_dst, dir_dst)
     dx, dy = l_d.direction()
     W1 = (v_dst[0] + dx * r, v_dst[1] + dy * r)
+    f_before_cd = d.vnc.get_frame() if hasattr(d.vnc, "get_frame") else None
     d.construct_circle_by_radius(v_dst, rad_pt)
     c_d = g.Circle(v_dst, r)
-    c_d_pt = g.pick_safe_click_on_circle(c_d, [v_dst, dir_dst, W1], bounds=BOUNDS)
+    c_d_pt = pick_clean_click_on_circle(d, c_d, [v_dst, dir_dst, W1], f_before=f_before_cd)
     ray_avoid = [v_dst, dir_dst, W1, g.midpoint(v_dst, dir_dst)]
     ray_click = None
     for dist_try in [r * 0.52, r + 95.0, r + 155.0, r * 0.32, r + 55.0]:
@@ -235,8 +298,10 @@ def copy_angle_to_ray(
     if ray_click is None:
         ray_click = (v_dst[0] + dx * (r * 0.55), v_dst[1] + dy * (r * 0.55))
     d.construct_intersection(c_d_pt, ray_click)
+    W1 = find_actual_dot(d, W1, radius=26)
 
     # Circle (W1, chord_len) meets c_d at two points; pick the one matching orientation!
+    f_before_cch = d.vnc.get_frame() if hasattr(d.vnc, "get_frame") else None
     d.construct_circle_by_radius(W1, chord_pt)
     c_ch = g.Circle(W1, chord_len)
     w_pts = g.circle_circle_intersect(c_d, c_ch)
@@ -249,9 +314,11 @@ def copy_angle_to_ray(
     W2_other = w_pts[1] if W2 == w_pts[0] else w_pts[0]
 
     avoid = [v_dst, dir_dst, W1, W2, W2_other]
-    c_d_pt2 = g.pick_safe_click_on_circle(c_d, avoid, bounds=BOUNDS)
-    c_ch_pt = g.pick_safe_click_on_circle(c_ch, avoid, bounds=BOUNDS)
+    c_d_pt2 = pick_clean_click_on_circle(d, c_d, avoid, f_before=f_before_cd)
+    c_ch_pt = pick_clean_click_on_circle(d, c_ch, avoid, f_before=f_before_cch)
     d.construct_intersection(c_d_pt2, c_ch_pt)
+    W2 = find_actual_dot(d, W2, radius=26)
+    W2_other = find_actual_dot(d, W2_other, radius=26)
     d.construct_ray(v_dst, W2)
 
     # Hide auxiliary circles, chord, W1, W2, W2_other
@@ -287,7 +354,7 @@ def construct_parallel_at_distance(
     above: bool = True,
     line_exists: bool = True,
     color: str = "green",
-    pattern: str = "dashed",
+    pattern: str = "solid",
     weight: str = "medium",
 ) -> Tuple[Pt, g.Line]:
     """
@@ -330,7 +397,7 @@ def construct_locus7_circle(
     above: bool = True,
     seg_ab_exists: bool = True,
     color: str = "green",
-    pattern: str = "dashed",
+    pattern: str = "solid",
     weight: str = "medium",
 ) -> Tuple[Pt, g.Circle]:
     """
@@ -386,7 +453,7 @@ def construct_apollonian_circle(
     q_seg_click: Pt,
     q_len: float,
     color: str = "green",
-    pattern: str = "dashed",
+    pattern: str = "solid",
     weight: str = "medium",
 ) -> Tuple[Pt, g.Circle]:
     """
