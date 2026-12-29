@@ -2,7 +2,15 @@
 
 Dynamic Euclidean constructions, reusable **Custom Tools**, synthetic proofs, and recorded footage for Nathan Altshiller-Court's classic textbook ***College Geometry: An Introduction to the Modern Geometry of the Triangle and the Circle*** (2nd ed., Dover), constructed live inside **The Geometer's Sketchpad 5.11**.
 
-**Chapters I and II are 100% complete** — **252 dynamic `.gsp` sketches**, **253 recorded `.mp4` videos** (including the Custom Tools library build & Euler Line showcase), and complete synthetic proof guides covering every single exercise across pp. 1–52!
+**Chapters I and II are 100% complete** — **252 dynamic `.gsp` sketches**, **253 recorded `.mp4` videos** (plus a 1080p YouTube highlight reel), and complete synthetic proof guides covering every single exercise across pp. 1–52!
+
+## YouTube Highlight Reel (Chapters I & II)
+
+[![College Geometry Chapters I & II — 1080p Highlight Reel](videos/youtube_thumbnail_ch01_ch02.png)](videos/youtube_highlight_ch01_ch02.mp4)
+
+- **Watch / Download 1080p Master (`02:56`, H.264 + original ambient felt-piano soundtrack):** [`videos/youtube_highlight_ch01_ch02.mp4`](videos/youtube_highlight_ch01_ch02.mp4)
+- **Thumbnail (`1280×720`):** [`videos/youtube_thumbnail_ch01_ch02.png`](videos/youtube_thumbnail_ch01_ch02.png)
+- **Renderer & Soundtrack Scripts:** [`scripts/render_youtube_highlight.py`](scripts/render_youtube_highlight.py) · [`scripts/make_soundtrack.py`](scripts/make_soundtrack.py)
 
 ## Highlights
 
