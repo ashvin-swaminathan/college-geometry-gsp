@@ -206,18 +206,37 @@ def lay_off_on_ray(
 def reflect_point_across_point(d: GSPDriver, pt: Pt, center: Pt, label: Optional[str] = None) -> Pt:
     """Construct 2*center - pt purely via perp mirror at center (zero dialogs!)."""
     out = (2.0 * center[0] - pt[0], 2.0 * center[1] - pt[1])
+    f_pre = d.vnc.get_frame() if hasattr(d.vnc, "get_frame") else None
     d.construct_line(pt, center)
     l = g.Line(pt, center)
-    l_pt = g.pick_safe_click_on_line(l, [pt, center, out], bounds=BOUNDS)
-    d.construct_perp(center, l_pt)
+    # Line l is ALREADY selected; add `center` directly (immune to overlapping points/segments/circles!)
+    d.select_objects(center, clear_first=False)
+    d.construct("perpendicular_line")
     perp = g.perp_line(center, l)
-    perp_pt = g.pick_safe_click_on_line(perp, [pt, center, out], bounds=BOUNDS)
     d.transform("mark_mirror")
     d.select_objects(pt)
     d.transform("reflect")
     if label:
         d.show_labels()
         d.rename_selected_label(label)
+
+    def _clean_on_line(ln: g.Line) -> Pt:
+        if f_pre is not None:
+            h_img, w_img = f_pre.shape[:2]
+            ux, uy = ln.direction()
+            for dist_try in (95.0, -95.0, 155.0, -155.0, 230.0, -230.0, 320.0, -320.0, 440.0, -440.0):
+                cx = center[0] + ux * dist_try
+                cy = center[1] + uy * dist_try
+                if BOUNDS[0] <= cx <= BOUNDS[2] and BOUNDS[1] <= cy <= BOUNDS[3]:
+                    if all(g.dist((cx, cy), p) >= 30.0 for p in [pt, center, out]):
+                        ix, iy = int(round(cx)), int(round(cy))
+                        patch = f_pre[max(0, iy - 6):min(h_img, iy + 7), max(0, ix - 6):min(w_img, ix + 7)]
+                        if patch.size > 0 and patch.min() > 230:
+                            return (cx, cy)
+        return g.pick_safe_click_on_line(ln, [pt, center, out], bounds=BOUNDS)
+
+    l_pt = _clean_on_line(l)
+    perp_pt = _clean_on_line(perp)
     d.select_objects(l_pt, perp_pt)
     d.hide_selected()
     return out
