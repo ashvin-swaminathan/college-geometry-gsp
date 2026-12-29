@@ -111,15 +111,16 @@ def lay_off_on_ray(
     l = g.Line(origin, dir_pt)
     ux, uy = l.direction()
     end_pt = (origin[0] + ux * seg_len, origin[1] + uy * seg_len)
+    f_pre_ray = d.vnc.get_frame() if (not ray_already_exists and hasattr(d.vnc, "get_frame")) else None
     if not ray_already_exists:
         # Auto-add dir_pt if caller passed a raw coordinate tuple that wasn't placed on canvas yet!
-        if hasattr(d.vnc, "get_frame"):
-            frame = d.vnc.get_frame()
+        if f_pre_ray is not None:
             ix, iy = int(round(dir_pt[0])), int(round(dir_pt[1]))
-            box = frame[max(0, iy - 7) : iy + 8, max(0, ix - 7) : ix + 8]
+            box = f_pre_ray[max(0, iy - 7) : iy + 8, max(0, ix - 7) : ix + 8]
             has_red_dot = box.size > 0 and ((box[:, :, 0] > 150) & (box[:, :, 1] < 95) & (box[:, :, 2] < 95)).sum() >= 4
             if not has_red_dot:
                 d.add_point(dir_pt)
+                f_pre_ray = d.vnc.get_frame()
         d.construct_ray(origin, dir_pt)
     f_before = d.vnc.get_frame() if hasattr(d.vnc, "get_frame") else None
     d.construct_circle_by_radius(origin, seg_click_pt)
@@ -164,19 +165,31 @@ def lay_off_on_ray(
     avoid = [origin, dir_pt, end_pt]
     if c_pt is None:
         c_pt = g.pick_safe_click_on_circle(c, avoid, bounds=BOUNDS)
-    # Pick a point on the ray close to origin first (minimizes angular drift AND skips existing red dots!)
+    # Pick a point on the ray close to origin first (minimizes angular drift, avoids crossing lines & red dots!)
     ray_click = None
-    for dist_try in [actual_r * 0.50, actual_r * 0.35, actual_r * 0.68, actual_r * 0.25, actual_r * 0.80, actual_r + 70.0, actual_r + 110.0]:
-        cand = (origin[0] + ux * dist_try, origin[1] + uy * dist_try)
-        if BOUNDS[0] <= cand[0] <= BOUNDS[2] and BOUNDS[1] <= cand[1] <= BOUNDS[3]:
-            if all(g.dist(cand, p) >= 28.0 for p in avoid):
-                if f_before is not None:
+    dist_cands = [actual_r * 0.50, actual_r * 0.35, actual_r * 0.68, actual_r * 0.25, actual_r * 0.80, actual_r * 0.18, actual_r * 0.88, actual_r + 70.0, actual_r + 120.0]
+    if f_pre_ray is not None:
+        for dist_try in dist_cands:
+            cand = (origin[0] + ux * dist_try, origin[1] + uy * dist_try)
+            if BOUNDS[0] <= cand[0] <= BOUNDS[2] and BOUNDS[1] <= cand[1] <= BOUNDS[3]:
+                if all(g.dist(cand, p) >= 28.0 for p in avoid):
                     ix, iy = int(round(cand[0])), int(round(cand[1]))
-                    box = f_before[max(0, iy - 12):iy + 13, max(0, ix - 12):ix + 13]
-                    if box.size > 0 and ((box[:, :, 0] > 160) & (box[:, :, 1] < 90) & (box[:, :, 2] < 90)).sum() >= 6:
-                        continue
-                ray_click = cand
-                break
+                    patch_pre = f_pre_ray[max(0, iy - 6):iy + 7, max(0, ix - 6):ix + 7]
+                    if patch_pre.size > 0 and patch_pre.min() > 230:
+                        ray_click = cand
+                        break
+    if ray_click is None:
+        for dist_try in dist_cands:
+            cand = (origin[0] + ux * dist_try, origin[1] + uy * dist_try)
+            if BOUNDS[0] <= cand[0] <= BOUNDS[2] and BOUNDS[1] <= cand[1] <= BOUNDS[3]:
+                if all(g.dist(cand, p) >= 28.0 for p in avoid):
+                    if f_before is not None:
+                        ix, iy = int(round(cand[0])), int(round(cand[1]))
+                        box = f_before[max(0, iy - 12):iy + 13, max(0, ix - 12):ix + 13]
+                        if box.size > 0 and ((box[:, :, 0] > 160) & (box[:, :, 1] < 90) & (box[:, :, 2] < 90)).sum() >= 6:
+                            continue
+                    ray_click = cand
+                    break
     if ray_click is None:
         ray_click = (origin[0] + ux * (seg_len * 0.52), origin[1] + uy * (seg_len * 0.52))
     d.construct_intersection(c_pt, ray_click, label)

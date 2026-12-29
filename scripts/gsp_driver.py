@@ -372,9 +372,9 @@ class GSPDriver:
             self.deselect()
             return
         self.vnc.type_text(label, delay=0.025)
-        time.sleep(0.10)
+        time.sleep(0.12)
         self.vnc.key_tap("return")
-        time.sleep(0.26)
+        time.sleep(0.32)
 
     def select_all(self) -> None:
         if self.current_tool != "arrow":
