@@ -33,6 +33,8 @@ Recorded build: [`videos/00_custom_tools_library.mp4`](videos/00_custom_tools_li
 | **Tangents (Pt to Circle)** | Points $O, A, P$ | Tangent points $T_1, T_2$ and tangent lines $PT_1, PT_2$ to $(O, A)$ |
 | **Inverse Point** | Points $O, A, P$ | Inverse point $P'$ of $P$ with respect to $(O, A)$ |
 
+> **How to use `CollegeGeometryTools.gsp`:** In Geometer's Sketchpad, Custom Tools live inside the document's **Custom Tools palette** rather than on the canvas, so `CollegeGeometryTools.gsp` opens to a clean blank workspace by design. **Click and hold** the bottom-most **Custom Tools** icon on the left vertical Toolbox to access all 7 tools (or pick **Show Script View** to inspect any tool's step-by-step recipe). To use them inside any other sketch, either keep `CollegeGeometryTools.gsp` open in the background (they appear under **Other Open Documents**) or copy it into GSP's **Tool Folder** (**Custom Tools icon → Choose Tool Folder**).
+
 ## Chapter I — Geometric Constructions (100% Complete: 187 / 187 Exercises + Demo)
 
 Chapter index: [`solutions/chapter-01/README.md`](solutions/chapter-01/README.md)
