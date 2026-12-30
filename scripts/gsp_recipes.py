@@ -303,10 +303,7 @@ def copy_angle_to_ray(
     else:
         U2 = p2_src
 
-    # Chord segment U1-U2 and radius segment v_src-U1
-    d.construct_segment(U1, U2)
-    chord_pt = g.midpoint(U1, U2)
-    chord_len = g.dist(U1, U2)
+    # Radius segment v_src-U1
     rad_pt = g.lerp(v_src, U1, 0.28)
 
     # At v_dst: circle of radius r meets ray (v_dst -> dir_dst) at W1
@@ -318,7 +315,6 @@ def copy_angle_to_ray(
     f_before_cd = d.vnc.get_frame() if hasattr(d.vnc, "get_frame") else None
     d.construct_circle_by_radius(v_dst, rad_pt)
     c_d = g.Circle(v_dst, r)
-    c_d_pt = pick_clean_click_on_circle(d, c_d, [v_dst, dir_dst, W1], f_before=f_before_cd)
     ray_avoid = [v_dst, dir_dst, W1, g.midpoint(v_dst, dir_dst)]
     ray_click = None
     for dist_try in [r * 0.52, r + 95.0, r + 155.0, r * 0.32, r + 55.0]:
@@ -329,12 +325,19 @@ def copy_angle_to_ray(
                 break
     if ray_click is None:
         ray_click = (v_dst[0] + dx * (r * 0.55), v_dst[1] + dy * (r * 0.55))
-    d.construct_intersection(c_d_pt, ray_click)
+    # c_d is ALREADY selected right after construct_circle_by_radius; add ray_click directly!
+    d.select_objects(ray_click, clear_first=False)
+    d.construct("intersection")
+    d.deselect()
     W1 = find_actual_dot(d, W1, radius=26)
 
-    # Circle (W1, chord_len) meets c_d at two points; pick the one matching orientation!
+    # Construct chord U1-U2 NOW so it is ALREADY selected; add W1 directly for exact circle(W1, chord_len)!
+    d.construct_segment(U1, U2)
+    chord_pt = g.midpoint(U1, U2)
+    chord_len = g.dist(U1, U2)
     f_before_cch = d.vnc.get_frame() if hasattr(d.vnc, "get_frame") else None
-    d.construct_circle_by_radius(W1, chord_pt)
+    d.select_objects(W1, clear_first=False)
+    d.construct("circle_center_radius")
     c_ch = g.Circle(W1, chord_len)
     w_pts = g.circle_circle_intersect(c_d, c_ch)
 
@@ -348,7 +351,10 @@ def copy_angle_to_ray(
     avoid = [v_dst, dir_dst, W1, W2, W2_other]
     c_d_pt2 = pick_clean_click_on_circle(d, c_d, avoid, f_before=f_before_cd)
     c_ch_pt = pick_clean_click_on_circle(d, c_ch, avoid, f_before=f_before_cch)
-    d.construct_intersection(c_d_pt2, c_ch_pt)
+    # c_ch is ALREADY selected right after circle_by_radius; add c_d_pt2 directly!
+    d.select_objects(c_d_pt2, clear_first=False)
+    d.construct("intersection")
+    d.deselect()
     W2 = find_actual_dot(d, W2, radius=26)
     W2_other = find_actual_dot(d, W2_other, radius=26)
     d.construct_ray(v_dst, W2)
