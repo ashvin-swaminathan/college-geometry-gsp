@@ -150,6 +150,9 @@ CUSTOM_TOOL_Y = {
     "Nine-Point Circle": 1221,
     "Tangents (Pt to Circle)": 1265,
     "Inverse Point": 1309,
+    "Centroid": 1353,
+    "Excircle": 1397,
+    "Point Reflection": 1441,
 }
 
 BOUNDS = (150, 160, 1940, 1430)

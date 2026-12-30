@@ -2,7 +2,7 @@
 
 Dynamic Euclidean constructions, reusable **Custom Tools**, synthetic proofs, and recorded footage for Nathan Altshiller-Court's classic textbook ***College Geometry: An Introduction to the Modern Geometry of the Triangle and the Circle*** (2nd ed., Dover), constructed live inside **The Geometer's Sketchpad 5.11**.
 
-**Chapters I through IV are 100% complete** — **573 dynamic `.gsp` sketches** (plus [`tools/CollegeGeometryTools.gsp`](tools/CollegeGeometryTools.gsp)), **576 recorded `.mp4` videos** (every construction + live-drag verification, custom tools build, and two 1080p YouTube highlight reels), and complete synthetic proof guides covering **all 572 exercises** (plus the Euler Line Custom Tools demo) across pp. 1–139!
+**Chapters I through IV are 100% complete** — **573 dynamic `.gsp` sketches** (plus the 16-tool [`tools/CollegeGeometryTools.gsp`](tools/CollegeGeometryTools.gsp)), **577 recorded `.mp4` videos** (every construction + live-drag verification, custom tools library builds, and two 1080p YouTube highlight reels), and complete synthetic proof guides covering **all 572 exercises** (plus the Euler Line Custom Tools demo) across pp. 1–139!
 
 ## YouTube Highlight Reels
 
@@ -25,25 +25,34 @@ Dynamic Euclidean constructions, reusable **Custom Tools**, synthetic proofs, an
 ## Highlights
 
 - **Genuine GSP 5.11 Constructions:** Every figure is built natively inside The Geometer's Sketchpad 5.11 (Apple Silicon build 3060) — drag any free vertex or given segment in any `.gsp` file and all geometric invariants update dynamically.
-- **Reusable Custom Tools Library ([`tools/CollegeGeometryTools.gsp`](tools/CollegeGeometryTools.gsp)):** Seven classic triangle & circle Custom Tools built live inside GSP and invoked directly across exercises so complex constructions stay fast and uncluttered.
+- **Reusable Custom Tools Library ([`tools/CollegeGeometryTools.gsp`](tools/CollegeGeometryTools.gsp)):** **16 classic Euclidean, triangle, circle & quadrilateral Custom Tools** built live inside GSP — the original 7 core tools plus 9 additional Chapters I–IV powerhouse tools (*Centroid, Excircle, Point Reflection, Geometric Mean, Fourth Proportional, Copy Angle to Ray, Circle Subtending Angle, Apollonius Circle,* and *Cyclic Quad Anticenter*).
 - **Recorded Footage (`videos/`):** Crisp H.264 `.mp4` recordings showing every live construction, Custom Tool invocation, and dynamic drag verification.
 - **Background macOS VM Harness (`scripts/`):** Runs GSP 5.11 completely off-screen inside a headless Apple Virtualization (`tart`) macOS VM driven via a custom RFB 3.8 VNC client + live `ffmpeg` encoder — zero desktop takeover.
 
 ## Reusable Custom Tools Library ([`tools/CollegeGeometryTools.gsp`](tools/CollegeGeometryTools.gsp))
 
-Recorded build: [`videos/00_custom_tools_library.mp4`](videos/00_custom_tools_library.mp4) · Showcase: [`sketches/ch01/00_euler_line_custom_tools.gsp`](sketches/ch01/00_euler_line_custom_tools.gsp) ([video](videos/ch01_00_euler_line_custom_tools.mp4))
+Recorded builds: [`videos/00_custom_tools_library.mp4`](videos/00_custom_tools_library.mp4) (Tools 1–7) · [`videos/00_custom_tools_library_ch01_ch04.mp4`](videos/00_custom_tools_library_ch01_ch04.mp4) (Tools 8–16) · Showcase: [`sketches/ch01/00_euler_line_custom_tools.gsp`](sketches/ch01/00_euler_line_custom_tools.gsp) ([video](videos/ch01_00_euler_line_custom_tools.mp4))
 
-| Custom Tool | Givens | Constructed Outputs |
-| :--- | :--- | :--- |
-| **Perp Bisector** | Points $A, B$ | Midpoint $M$ and perpendicular bisector |
-| **Circumcircle** | Points $A, B, C$ | Circumcenter $O$ and circumcircle $(O, OA)$ |
-| **Incircle** | Points $A, B, C$ | Incenter $I$ and incircle |
-| **Orthocenter** | Points $A, B, C$ | Orthocenter $H$ and altitude feet $H_a, H_b, H_c$ |
-| **Nine-Point Circle** | Points $A, B, C$ | Nine-point center $N$ and nine-point circle |
-| **Tangents (Pt to Circle)** | Points $O, A, P$ | Tangent points $T_1, T_2$ and tangent lines $PT_1, PT_2$ to $(O, A)$ |
-| **Inverse Point** | Points $O, A, P$ | Inverse point $P'$ of $P$ with respect to $(O, A)$ |
+| # | Custom Tool | Givens | Constructed Outputs |
+| :-: | :--- | :--- | :--- |
+| 1 | **Perp Bisector** | Points $A, B$ | Midpoint $M$ and perpendicular bisector |
+| 2 | **Circumcircle** | Points $A, B, C$ | Circumcenter $O$ and circumcircle $(O, OA)$ |
+| 3 | **Incircle** | Points $A, B, C$ | Incenter $I$ and incircle |
+| 4 | **Orthocenter** | Points $A, B, C$ | Orthocenter $H$ and altitude feet $H_a, H_b, H_c$ |
+| 5 | **Nine-Point Circle** | Points $A, B, C$ | Nine-point center $N$ and nine-point circle |
+| 6 | **Tangents (Pt to Circle)** | Points $O, A, P$ | Tangent points $T_1, T_2$ and tangent lines $PT_1, PT_2$ to $(O, A)$ |
+| 7 | **Inverse Point** | Points $O, A, P$ | Inverse point $P'$ of $P$ with respect to $(O, A)$ |
+| 8 | **Centroid** | Points $A, B, C$ | Side midpoints $M_a, M_b, M_c$, medians, and centroid $G$ |
+| 9 | **Excircle** | Points $A, B, C$ | $A$-excenter $I_a$ and $A$-excircle tangent to $BC$ and rays $AB, AC$ |
+| 10 | **Point Reflection** | Points $P, O$ | Reflected point $P' = 2O - P$ across center $O$ |
+| 11 | **Geometric Mean** | Points $O, A, B$ | Segment $OG = \sqrt{OA \cdot OB}$ perpendicular to $OA$ |
+| 12 | **Fourth Proportional** | Points $O, A, B, C$ | Point $X$ and segment $OX = \frac{OB \cdot OC}{OA}$ along ray $OC$ |
+| 13 | **Copy Angle to Ray** | Points $V, P, Q, O, R$ | Ray $O \to W$ such that $\angle ROW = \angle PVQ$ |
+| 14 | **Circle Subtending Angle** | Points $P, Q, V, A, B$ | Center $U$ and circle on chord $PQ$ subtending $\angle AVB$ |
+| 15 | **Apollonius Circle** | Points $A, B, O, P, Q$ | Harmonic conjugates $U, U'$, center $K$, and circle $\{X : XA/XB = OP/OQ\}$ |
+| 16 | **Cyclic Quad Anticenter** | Points $A, B, C, D$ | Circumcenter $O$, centroid $J$, and anticenter $M = 2J - O$ |
 
-> **How to use `CollegeGeometryTools.gsp`:** In Geometer's Sketchpad, Custom Tools live inside the document's **Custom Tools palette** rather than on the canvas, so `CollegeGeometryTools.gsp` opens to a clean blank workspace by design. **Click and hold** the bottom-most **Custom Tools** icon on the left vertical Toolbox to access all 7 tools (or pick **Show Script View** to inspect any tool's step-by-step recipe). To use them inside any other sketch, either keep `CollegeGeometryTools.gsp` open in the background (they appear under **Other Open Documents**) or copy it into GSP's **Tool Folder** (**Custom Tools icon → Choose Tool Folder**).
+> **How to use `CollegeGeometryTools.gsp`:** In Geometer's Sketchpad, Custom Tools live inside the document's **Custom Tools palette** rather than on the canvas, so `CollegeGeometryTools.gsp` opens to a clean blank workspace by design. **Click and hold** the bottom-most **Custom Tools** icon on the left vertical Toolbox to access all 16 tools (or pick **Show Script View** to inspect any tool's step-by-step recipe). To use them inside any other sketch, either keep `CollegeGeometryTools.gsp` open in the background (they appear under **Other Open Documents**) or copy it into GSP's **Tool Folder** (**Custom Tools icon → Choose Tool Folder**).
 
 ## Chapter I — Geometric Constructions (100% Complete: 187 / 187 Exercises + Demo)
 
@@ -108,14 +117,14 @@ college-geometry-gsp/
 │   ├── ch02/     # 64 sketches (all 64 Chapter II exercises)
 │   ├── ch03/     # 297 sketches (all 297 Chapter III exercises)
 │   └── ch04/     # 24 sketches (all 24 Chapter IV exercises)
-├── videos/       # 576 recorded GSP construction & dynamic verification clips (.mp4)
+├── videos/       # 577 recorded GSP construction & dynamic verification clips (.mp4)
 ├── solutions/    # Synthetic construction steps, proofs, and chapter indices
 └── scripts/      # Headless Tart VM + RFB VNC automation & live ffmpeg recorder
 ```
 
 ## Roadmap Across *College Geometry*
 
-- [x] **Toolkit:** Master 7-tool GSP Custom Tools Library (`tools/CollegeGeometryTools.gsp`)
+- [x] **Toolkit:** Master 16-tool GSP Custom Tools Library (`tools/CollegeGeometryTools.gsp`)
 - [x] **Chapter I:** Geometric Constructions *(100% complete — all 187 exercises + demo, sketches, videos & proofs)*
 - [x] **Chapter II:** Similitude and Homothecy *(100% complete — all 64 exercises, sketches, videos & proofs)*
 - [x] **Chapter III:** Properties of the Triangle *(100% complete — all 297 exercises, sketches, videos & proofs)*
