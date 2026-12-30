@@ -2,9 +2,19 @@
 
 Dynamic Euclidean constructions, reusable **Custom Tools**, synthetic proofs, and recorded footage for Nathan Altshiller-Court's classic textbook ***College Geometry: An Introduction to the Modern Geometry of the Triangle and the Circle*** (2nd ed., Dover), constructed live inside **The Geometer's Sketchpad 5.11**.
 
-**Chapters I through IV are 100% complete** — **573 dynamic `.gsp` sketches** (plus [`tools/CollegeGeometryTools.gsp`](tools/CollegeGeometryTools.gsp)), **575 recorded `.mp4` videos** (every construction + live-drag verification, custom tools build, and a 1080p YouTube highlight reel), and complete synthetic proof guides covering **all 572 exercises** (plus the Euler Line Custom Tools demo) across pp. 1–139!
+**Chapters I through IV are 100% complete** — **573 dynamic `.gsp` sketches** (plus [`tools/CollegeGeometryTools.gsp`](tools/CollegeGeometryTools.gsp)), **576 recorded `.mp4` videos** (every construction + live-drag verification, custom tools build, and two 1080p YouTube highlight reels), and complete synthetic proof guides covering **all 572 exercises** (plus the Euler Line Custom Tools demo) across pp. 1–139!
 
-## YouTube Highlight Reel (Chapters I & II)
+## YouTube Highlight Reels
+
+### Chapters III & IV — Properties of the Triangle & The Quadrilateral
+
+[![College Geometry Chapters III & IV — 1080p Highlight Reel](videos/youtube_thumbnail_ch03_ch04.png)](videos/youtube_highlight_ch03_ch04.mp4)
+
+- **Watch / Download 1080p Master (`02:56`, H.264 + original ambient felt-piano soundtrack):** [`videos/youtube_highlight_ch03_ch04.mp4`](videos/youtube_highlight_ch03_ch04.mp4)
+- **Thumbnail (`1280×720`):** [`videos/youtube_thumbnail_ch03_ch04.png`](videos/youtube_thumbnail_ch03_ch04.png)
+- **Renderer Script:** [`scripts/render_youtube_highlight_ch03_ch04.py`](scripts/render_youtube_highlight_ch03_ch04.py)
+
+### Chapters I & II — Geometric Constructions, Similitude & Homothecy
 
 [![College Geometry Chapters I & II — 1080p Highlight Reel](videos/youtube_thumbnail_ch01_ch02.png)](videos/youtube_highlight_ch01_ch02.mp4)
 
@@ -98,7 +108,7 @@ college-geometry-gsp/
 │   ├── ch02/     # 64 sketches (all 64 Chapter II exercises)
 │   ├── ch03/     # 297 sketches (all 297 Chapter III exercises)
 │   └── ch04/     # 24 sketches (all 24 Chapter IV exercises)
-├── videos/       # 575 recorded GSP construction & dynamic verification clips (.mp4)
+├── videos/       # 576 recorded GSP construction & dynamic verification clips (.mp4)
 ├── solutions/    # Synthetic construction steps, proofs, and chapter indices
 └── scripts/      # Headless Tart VM + RFB VNC automation & live ffmpeg recorder
 ```
