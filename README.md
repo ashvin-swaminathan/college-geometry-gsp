@@ -2,7 +2,7 @@
 
 Dynamic Euclidean constructions, reusable **Custom Tools**, synthetic proofs, and recorded footage for Nathan Altshiller-Court's classic textbook ***College Geometry: An Introduction to the Modern Geometry of the Triangle and the Circle*** (2nd ed., Dover), constructed live inside **The Geometer's Sketchpad 5.11**.
 
-**Chapters I and II are 100% complete** — **252 dynamic `.gsp` sketches**, **253 recorded `.mp4` videos** (plus a 1080p YouTube highlight reel), and complete synthetic proof guides covering every single exercise across pp. 1–52!
+**Chapters I through IV are 100% complete** — **573 dynamic `.gsp` sketches** (plus [`tools/CollegeGeometryTools.gsp`](tools/CollegeGeometryTools.gsp)), **575 recorded `.mp4` videos** (every construction + live-drag verification, custom tools build, and a 1080p YouTube highlight reel), and complete synthetic proof guides covering **all 572 exercises** (plus the Euler Line Custom Tools demo) across pp. 1–139!
 
 ## YouTube Highlight Reel (Chapters I & II)
 
@@ -62,15 +62,43 @@ Chapter index: [`solutions/chapter-02/README.md`](solutions/chapter-02/README.md
 | **Section B (§53)** — Similar Triangles on Lines & Circles | pp. 51–52 | 8 / 8 | [`solutions/chapter-02/section-b-homothecy.md`](solutions/chapter-02/section-b-homothecy.md) | 100% |
 | **Supplementary Exercises** | p. 52 | 4 / 4 | [`solutions/chapter-02/section-b-homothecy.md`](solutions/chapter-02/section-b-homothecy.md) | 100% |
 
+## Chapter III — Properties of the Triangle (100% Complete: 297 / 297 Exercises)
+
+Chapter index: [`solutions/chapter-03/README.md`](solutions/chapter-03/README.md)
+
+| Section | Pages | Exercises | Proof Guide & Links | Status |
+| :--- | :--- | :---: | :--- | :---: |
+| **Section A (§67)** — Preliminaries | p. 57 | 3 / 3 | [`solutions/chapter-03/section-a-b-circumcircle.md`](solutions/chapter-03/section-a-b-circumcircle.md) | 100% |
+| **Section B (§72, §78, §84, §86)** — The Circumcircle | pp. 59–65 | 35 / 35 | [`solutions/chapter-03/section-a-b-circumcircle.md`](solutions/chapter-03/section-a-b-circumcircle.md) | 100% |
+| **Section C (§95, §105, §110)** — Medians & Centroid | pp. 67–71 | 35 / 35 | [`solutions/chapter-03/section-c-medians.md`](solutions/chapter-03/section-c-medians.md) | 100% |
+| **Section D (§115, §130, §151, §155, §174)** — Tritangent Circles | pp. 73–93 | 49 / 49 | [`solutions/chapter-03/section-d-tritangent-circles.md`](solutions/chapter-03/section-d-tritangent-circles.md) | 100% |
+| **Section E (§182, §194, §200, §205)** — Altitudes & Euler Line | pp. 96–103 | 30 / 30 | [`solutions/chapter-03/section-e-altitudes.md`](solutions/chapter-03/section-e-altitudes.md) | 100% |
+| **Section F (§219)** — The Nine-Point Circle | pp. 108–109 | 18 / 18 | [`solutions/chapter-03/section-f-g-ninepoint-orthocentric.md`](solutions/chapter-03/section-f-g-ninepoint-orthocentric.md) | 100% |
+| **Section G (§228, §239)** — Orthocentric Quadrilateral | pp. 111–115 | 13 / 13 | [`solutions/chapter-03/section-f-g-ninepoint-orthocentric.md`](solutions/chapter-03/section-f-g-ninepoint-orthocentric.md) | 100% |
+| **Review & Miscellaneous Exercises** (Ex. 1–114) | pp. 115–123 | 114 / 114 | [`solutions/chapter-03/review-exercises.md`](solutions/chapter-03/review-exercises.md) | 100% |
+
+## Chapter IV — The Quadrilateral (100% Complete: 24 / 24 Exercises)
+
+Chapter index: [`solutions/chapter-04/README.md`](solutions/chapter-04/README.md)
+
+| Section | Pages | Exercises | Proof Guide & Links | Status |
+| :--- | :--- | :---: | :--- | :---: |
+| **Section A (§251)** — General Quadrilateral | p. 127 | 4 / 4 | [`solutions/chapter-04/quadrilaterals.md`](solutions/chapter-04/quadrilaterals.md#section-a--general-quadrilateral-251-p-127--4-exercises) | 100% |
+| **Section B (§267)** — The Cyclic Quadrilateral | pp. 134–135 | 12 / 12 | [`solutions/chapter-04/quadrilaterals.md`](solutions/chapter-04/quadrilaterals.md#section-b--the-cyclic-quadrilateral-267-pp-134135--12-exercises) | 100% |
+| **Section C (§281)** — Orthodiagonal Cyclic Quadrilaterals | p. 138 | 2 / 2 | [`solutions/chapter-04/quadrilaterals.md`](solutions/chapter-04/quadrilaterals.md#section-c--orthodiagonal-cyclic-quadrilaterals-281-p-138--2-exercises) | 100% |
+| **Supplementary Exercises** | pp. 138–139 | 6 / 6 | [`solutions/chapter-04/quadrilaterals.md`](solutions/chapter-04/quadrilaterals.md#supplementary-exercises-pp-138139--6-exercises) | 100% |
+
 ## Repository Structure
 
 ```text
 college-geometry-gsp/
 ├── tools/        # Master GSP 5.11 Custom Tools library (.gsp)
-├── sketches/     # Individual dynamic GSP problem sketches by chapter (.gsp)
+├── sketches/     # 573 individual dynamic GSP problem sketches by chapter (.gsp)
 │   ├── ch01/     # 188 sketches (Euler Line demo + all 187 Chapter I exercises)
-│   └── ch02/     # 64 sketches (all 64 Chapter II exercises)
-├── videos/       # 253 recorded GSP construction & dynamic verification clips (.mp4)
+│   ├── ch02/     # 64 sketches (all 64 Chapter II exercises)
+│   ├── ch03/     # 297 sketches (all 297 Chapter III exercises)
+│   └── ch04/     # 24 sketches (all 24 Chapter IV exercises)
+├── videos/       # 575 recorded GSP construction & dynamic verification clips (.mp4)
 ├── solutions/    # Synthetic construction steps, proofs, and chapter indices
 └── scripts/      # Headless Tart VM + RFB VNC automation & live ffmpeg recorder
 ```
@@ -80,8 +108,8 @@ college-geometry-gsp/
 - [x] **Toolkit:** Master 7-tool GSP Custom Tools Library (`tools/CollegeGeometryTools.gsp`)
 - [x] **Chapter I:** Geometric Constructions *(100% complete — all 187 exercises + demo, sketches, videos & proofs)*
 - [x] **Chapter II:** Similitude and Homothecy *(100% complete — all 64 exercises, sketches, videos & proofs)*
-- [ ] **Chapter III:** Properties of the Triangle
-- [ ] **Chapter IV:** The Quadrilateral
+- [x] **Chapter III:** Properties of the Triangle *(100% complete — all 297 exercises, sketches, videos & proofs)*
+- [x] **Chapter IV:** The Quadrilateral *(100% complete — all 24 exercises, sketches, videos & proofs)*
 - [ ] **Chapter V:** The Simson Line
 - [ ] **Chapter VI:** Transversals
 - [ ] **Chapter VII:** Harmonic Division
