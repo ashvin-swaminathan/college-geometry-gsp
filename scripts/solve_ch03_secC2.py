@@ -1060,8 +1060,13 @@ def main():
     (HOST_PROJECT_ROOT / "sketches/ch03").mkdir(parents=True, exist_ok=True)
     for name in targets:
         print(f"=== Building {name} ===", flush=True)
-        ALL_BUILDERS[name](d)
-        print(f"=== Done {name} ===", flush=True)
+        try:
+            ALL_BUILDERS[name](d)
+            print(f"=== Done {name} ===", flush=True)
+        except Exception as e:
+            print(f"!!! FAILED {name}: {e}", flush=True)
+            d.vnc.stop_recording()
+            d._problems_since_restart = 999
     vnc.close()
 
 
